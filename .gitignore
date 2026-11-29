@@ -42,6 +42,7 @@ next-env.d.ts
 
 # database
 /data/*
+!/data/.gitkeep
 *.db
 *.db-wal
 *.db-shm
