@@ -10,10 +10,10 @@ export default function Page() {
   const router = useRouter();
   return (
     <>
-      <h1>{auth && auth.userID !== ""?
+      <h1>{auth && auth.userID ?
             auth.userID : 
             "NOT LOGGED IN"}</h1>
-      <button onClick={()=>router.push("/login")}>LOGIN</button>
+      <button onClick={()=>router.push("/accounts/login")}>LOGIN</button>
     </>
   )
 }

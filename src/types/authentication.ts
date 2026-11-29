@@ -1,21 +1,21 @@
 export type AuthContextType = {
-  userID: string | null;
-  setUserID: (userId: string) => void;
+  userID: number | null;
+  setUserID: (userId: number) => void;
   refreshUser: () => void;
   logout: () => void;
 };
 export type AuthenticationResult = AuthenticationSuccess | AuthenticationFailure
 export type AuthenticationSuccess = {
   success: true;
-  sessionToken: string;
+  userID: number;
 }
 export type AuthenticationFailure = {
   success: false;
-  error: "Invalid" | "Authentication Error";
+  error: "Invalid Credentials" | "Authentication Error";
 }
 export type SessionValidationResult = {
   valid: true;
-  userID: string;
+  userID: number;
 } | {
   valid: false;
 }

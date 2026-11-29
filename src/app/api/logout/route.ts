@@ -1,6 +1,6 @@
 "use server"
 
-import { logout } from "@/actions/auth";
+import { logoutSession } from "@/actions/auth";
 
 export async function POST(request: Request) {
   const body = await request.json();
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
       { status: 400 }
     );
 
-  await logout(userID);
+  await logoutSession(userID);
 
   return Response.json({ ok: true })
 }

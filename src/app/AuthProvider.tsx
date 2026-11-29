@@ -3,27 +3,32 @@
 import { ReactNode, useState, createContext, useCallback } from "react";
 
 import { AuthContextType } from "../types/authentication";
+import { logoutSession, validateSession } from "@/actions/auth"
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export default function AuthProvider( { children } : { children: ReactNode} ){
-  const [userID, setUserID] = useState<string | null>(null);
+  const [userID, setUserID] = useState<number | null>(null);
 
   const refreshUser = useCallback(async () => {
-    const response = await fetch("/api/validateSession");
-    const data = await response.json();
-    if (data.valid)
-      setUserID(data.userID);
+    if (userID === null)
+      return;
+
+    const returnedUserID = await validateSession(userID);
+    if (returnedUserID)
+      setUserID(returnedUserID);
     else
-      setUserID(null);
-  }, [setUserID]);
+      setUserID(returnedUserID);
+  }, [setUserID, userID]);
 
   const logout = useCallback(async () =>{
-    const response = await fetch("/api/logout");
-    const data = await response.json();
-    if (data.success === true)
-      setUserID(null);
-  }, [setUserID]);
+    if (!userID)
+      return;
+
+    await logoutSession(userID);
+    setUserID(null);
+  }, [setUserID, userID]);
+
   return (
     <AuthContext.Provider value={{
       userID,

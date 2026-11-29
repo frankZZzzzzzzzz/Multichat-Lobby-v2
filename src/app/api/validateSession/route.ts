@@ -1,6 +1,7 @@
+"use server"
 import { cookies } from "next/headers";
 
-import { validateSession } from "@/services/sessions";
+import { validateSessionToken } from "@/services/sessions";
 import { SessionValidationResult } from "@/types/authentication";
 
 export async function GET(request: Request) {
@@ -13,7 +14,7 @@ export async function GET(request: Request) {
     } as SessionValidationResult,
     { status: 401 });
   }
-  const validationResult = validateSession(sessionToken);
+  const validationResult = validateSessionToken(sessionToken);
 
   if (!validationResult){
     return Response.json({

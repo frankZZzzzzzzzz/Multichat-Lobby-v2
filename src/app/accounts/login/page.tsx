@@ -3,7 +3,7 @@
 import { useState, useCallback, useContext } from "react"
 import { useRouter } from "next/navigation";
 
-import { AuthContext } from "../AuthProvider";
+import { AuthContext } from "../../AuthProvider";
 
 import styles from './page.module.css';
 import { AuthenticationResult } from "@/types/authentication";
@@ -11,10 +11,10 @@ import { AuthenticationResult } from "@/types/authentication";
 async function HandleLogin(e: React.SubmitEvent) : Promise<AuthenticationResult> {
   e.preventDefault();
   const formData = new FormData(e.target as HTMLFormElement);
-  const username = formData.get('username');
+  const email = formData.get('email');
   const password = formData.get('password');
 
-  if (typeof username !== 'string' || typeof password !== 'string') {
+  if (typeof email !== 'string' || typeof password !== 'string') {
     throw new Error("Something went wrong on Login");
   }
 
@@ -22,7 +22,7 @@ async function HandleLogin(e: React.SubmitEvent) : Promise<AuthenticationResult>
     method: "POST",
     headers: {"Content-Type": "application/json"},
     body: JSON.stringify({
-      username,
+      email,
       password
     })
   });
@@ -37,10 +37,11 @@ export default function LoginPage(){
   const handleSubmit = useCallback(
     async (e: React.SubmitEvent) => {
       const result = await HandleLogin(e);
-      if (result.success === false)
+
+      if (!result.success)
         setMessage(result.error);
       else{
-        auth?.setUserID("USER INFINITY")
+        auth?.setUserID(result.userID)
         if (window.history.length > 1) {
           router.back();
         } else {
@@ -59,15 +60,15 @@ export default function LoginPage(){
       }
       <h1>Login</h1>
       <form className={styles.login_form} onSubmit={handleSubmit}>
-        <label htmlFor="username">Username/Email</label>
-        <input id="username" name="username" type="text" placeholder="Username/Email" />
+        <label htmlFor="email">Email</label>
+        <input id="email" name="email" type="text" placeholder="Email" />
         <label htmlFor="password">Password</label>
         <input id="password" name="password" type="password" placeholder="Password" />
         <button type="submit">Login</button>
       </form>
       <div>
-        <p>Don&apos;t have an account? <a href="/register">Register here</a>.</p>
-        <p>Forgot your password? <a href="/reset-password">Reset it here</a>.</p>
+        <p>Don&apos;t have an account? <a href="/accounts/register">Register here</a>.</p>
+        <p>Forgot your password? <a href="/accounts/reset-password">Reset it here</a>.</p>
       </div>
     </div>
   )
