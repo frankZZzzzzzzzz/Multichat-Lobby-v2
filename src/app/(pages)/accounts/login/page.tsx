@@ -3,7 +3,7 @@
 import { useState, useCallback, useContext } from "react"
 import { useRouter } from "next/navigation";
 
-import { AuthContext } from "../../AuthProvider";
+import { AuthContext } from "../../../AuthProvider";
 
 import styles from './page.module.css';
 import { AuthenticationResult } from "@/types/authentication";
