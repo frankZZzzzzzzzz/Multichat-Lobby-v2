@@ -4,11 +4,9 @@ import { login } from "@/actions/auth";
 
 import { AuthenticationFailure, AuthenticationSuccess } from "@/types/authentication";
 
-export async function POST(request: Request) 
-  : Promise<Response>{
+export async function POST(request: Request){
   const data = await request.json();
   const { email, password } = data;
-  
 
   const result = await login(email, password);
   if ("error" in result)

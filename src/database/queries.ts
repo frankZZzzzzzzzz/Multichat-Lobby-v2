@@ -9,7 +9,7 @@ export function insertNewUser(email: string, hashedPassword: string){
     VALUES (?, ?)
   `);
 
-  statement.run(email, hashedPassword);
+  return statement.run(email, hashedPassword).lastInsertRowid;
 }
 export function getUserID(sessionToken: string){
 

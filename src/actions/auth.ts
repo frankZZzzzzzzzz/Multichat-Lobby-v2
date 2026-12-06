@@ -31,15 +31,17 @@ async function setCookie(key: string, token: string, expiresAt: Date | null = nu
   
   cookieStore.set(key, token, Optionals);
 }
-
+export async function startNewUserSession(userID: number){
+  const sessionToken = createSession(userID);
+  await setCookie(sessionCookieName(userID), sessionToken);
+  return { userID, success: true } as AuthenticationSuccess;
+}
 export async function login(email: string, password: string){
   const userID = await verifyCredentials(email, password)
   if (!userID)
     return { error: "Invalid Credentials", success: false } as AuthenticationFailure;
 
-  const sessionToken = createSession(userID);
-  await setCookie(sessionCookieName(userID), sessionToken);
-  return { userID, success: true } as AuthenticationSuccess;
+  return (await startNewUserSession(userID));
 }
 
 export async function logoutSession(userID: number){

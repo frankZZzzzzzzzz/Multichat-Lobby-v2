@@ -1,14 +1,14 @@
 'use client';
 
-import { useState, useCallback, useContext } from "react"
+import { useState, useEffect, useRef, useCallback, useContext } from "react"
 import { useRouter } from "next/navigation";
 
-import { AuthContext } from "../../../AuthProvider";
-
-import styles from './page.module.css';
+import { AuthContext } from "../../../../components/AuthProvider";
 import { AuthenticationResult } from "@/types/authentication";
 
-async function HandleLogin(e: React.SubmitEvent) : Promise<AuthenticationResult> {
+import styles from '../page.module.css';
+
+async function handleLogin(e: React.SubmitEvent) : Promise<AuthenticationResult> {
   e.preventDefault();
   const formData = new FormData(e.target as HTMLFormElement);
   const email = formData.get('email');
@@ -27,16 +27,19 @@ async function HandleLogin(e: React.SubmitEvent) : Promise<AuthenticationResult>
     })
   });
   const data = await response.json();
-  return data;
+  return data as AuthenticationResult;
 }
 export default function LoginPage(){
   const auth = useContext(AuthContext);
   const [message, setMessage] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const router = useRouter();
+
+  const [showPassword, setPassword] = useState<boolean>(false);
 
   const handleSubmit = useCallback(
     async (e: React.SubmitEvent) => {
-      const result = await HandleLogin(e);
+      const result = await handleLogin(e);
 
       if (!result.success)
         setMessage(result.error);
@@ -50,23 +53,47 @@ export default function LoginPage(){
       }
     }, [auth, router, setMessage])
 
+  //Resets the page because page is cached
+  useEffect(()=>{
+    const form = formRef.current;
+    return (()=>{
+      setMessage(null);
+      form?.reset();
+    });
+  }, []);
 
   return (
-    <div className={styles.login_page}>
-      {
-        message != null ?
-        <h1>{message}</h1> :
-        <></>
-      }
+    <div className={styles.account_change_card}>
       <h1>Login</h1>
-      <form className={styles.login_form} onSubmit={handleSubmit}>
-        <label htmlFor="email">Email</label>
-        <input id="email" name="email" type="text" placeholder="Email" />
-        <label htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" placeholder="Password" />
+      { message && <h2>{message}</h2> }
+      <form 
+        ref={formRef} 
+        className={styles.account_change_form}
+        onSubmit={handleSubmit}
+      >
+        <section>
+          <label htmlFor="email">Email</label>
+          <input id="email" name="email" type="text" placeholder="Email" />
+        </section>
+        <section>
+          <label htmlFor="password">Password</label>
+          
+          <div className={styles.password_container}>
+            <input 
+              id="password" 
+              name="password" 
+              type={showPassword ? "text" : "password"} 
+              placeholder="Password" 
+            />
+            <button type="button" onClick={()=>setPassword(!showPassword)}>
+              {showPassword ? "Hide" : "Show"}
+            </button>
+          </div>
+        </section>
         <button type="submit">Login</button>
       </form>
-      <div>
+
+      <div className={styles.additional_info}>
         <p>Don&apos;t have an account? <a href="/accounts/register">Register here</a>.</p>
         <p>Forgot your password? <a href="/accounts/reset-password">Reset it here</a>.</p>
       </div>

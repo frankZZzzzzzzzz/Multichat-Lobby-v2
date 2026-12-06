@@ -16,5 +16,5 @@ export async function verifyCredentials(email: string, password: string){
   return (user.userID);
 }
 export async function createUser(email:string, password: string){
-  insertNewUser(email, await hash(password));
+  return insertNewUser(email, await hash(password));
 }
