@@ -31,7 +31,7 @@ async function setCookie(key: string, token: string, expiresAt: Date | null = nu
   
   cookieStore.set(key, token, Optionals);
 }
-export async function startNewUserSession(userID: number){
+export async function startNewSession(userID: number){
   const sessionToken = createSession(userID);
   await setCookie(sessionCookieName(userID), sessionToken);
   return { userID, success: true } as AuthenticationSuccess;
@@ -41,9 +41,8 @@ export async function login(email: string, password: string){
   if (!userID)
     return { error: "Invalid Credentials", success: false } as AuthenticationFailure;
 
-  return (await startNewUserSession(userID));
+  return (await startNewSession(userID));
 }
-
 export async function logoutSession(userID: number){
   const cookieStore = await cookies();
   const name = `session_${userID}`;
@@ -64,31 +63,25 @@ export async function logoutAllSession(){
   }
 }
 
-export async function hasValidSessions(){
-  const cookieStore = await cookies();
-  const allSessions = cookieStore.getAll().filter(({ name }) => name.startsWith("session_"));
-
-  for (const session of allSessions)
-    if (validateSessionToken(session.name))
-      return (true);
-}
-
-export async function getRandomSession(){
-  const cookieStore = await cookies();
-  const session = cookieStore
-    .getAll()
-    .find(({ name }) => name.startsWith("session_"));
-
-  return (session?.name ?? null);
-}
 export async function validateSession(userID: number)
   : Promise<AuthContextType["userID"]>{
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(`session_${userID}`);
 
-  if (sessionCookie ){
+  if (sessionCookie){
     validateSessionToken(sessionCookie.value);
     return sessionCookieUserID(sessionCookie.name)
   }
   return (null);
+}
+export async function validateRandomAvailableSession(){
+  const cookieStore = await cookies();
+  const allSessions = cookieStore.getAll().filter(({ name }) => name.startsWith("session_"));
+
+  const session = allSessions.at(0);
+  if (!session)
+    return (null);
+
+  validateSessionToken(session.value);
+  return (sessionCookieUserID(session.name));
 }

@@ -1,9 +1,9 @@
 'use client';
 
-import { ReactNode, useState, createContext, useCallback } from "react";
+import { ReactNode, useState, useEffect, createContext, useCallback } from "react";
 
 import { AuthContextType } from "../types/authentication";
-import { logoutSession, validateSession } from "@/actions/auth"
+import { validateRandomAvailableSession, logoutSession, validateSession } from "@/actions/auth"
 
 export const AuthContext = createContext<AuthContextType | null>(null);
 
@@ -29,6 +29,23 @@ export default function AuthProvider( { children } : { children: ReactNode} ){
     setUserID(null);
   }, [setUserID, userID]);
 
+  useEffect(() => {
+    let cancel = false;
+    async function run(){
+      const returnedUserID = await validateRandomAvailableSession();
+
+      if (!returnedUserID)
+        return;
+      
+      if (!cancel)
+        setUserID(returnedUserID)
+      console.log("DONE", returnedUserID);
+    }
+    run();
+    return (() => {
+      cancel = false
+    });
+  }, [setUserID])
   return (
     <AuthContext.Provider value={{
       userID,

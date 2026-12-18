@@ -1,6 +1,9 @@
+"use server"
+import "server-only"
+
 import { createUser } from "@/services/users";
-import { startNewUserSession } from "@/actions/auth";
-import { getHashedPassword } from "@/database/queries";
+import { startNewSession } from "@/actions/auth";
+import { getHashedPassword } from "@/database/queries/users";
 import { AccountCreationResult, AccountCreationFailure, AccountCreationSuccess } from "@/types/accounts";
 
 export async function createAccount(email: string, password: string) 
@@ -19,7 +22,7 @@ export async function createAccount(email: string, password: string)
     } as AccountCreationFailure;
 
   const userID = result as number;
-  await startNewUserSession(userID as number);
+  await startNewSession(userID as number);
   return {
     success: true,
     userID
