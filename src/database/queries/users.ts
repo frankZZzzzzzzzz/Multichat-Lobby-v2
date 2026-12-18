@@ -1,11 +1,18 @@
 import "server-only"
+
+import { Statement } from "better-sqlite3";
+
 import Database from "../db"
+
+let insertNewUserStatement: Statement | undefined;
+let getUserIDStatement: Statement | undefined;
+let getHashedPasswordStatement: Statement<unknown[], { userID: number, hashedPassword: string }> | undefined;
 
 export function insertNewUser(email: string, hashedPassword: string){
   if (getHashedPassword(email) !== null)
     return (null);
 
-  const statement = Database.prepare(`
+  const statement = insertNewUserStatement ??= Database.prepare(`
     INSERT INTO users (email, password)
     VALUES (?, ?)
   `);
@@ -14,7 +21,7 @@ export function insertNewUser(email: string, hashedPassword: string){
 }
 export function getUserID(sessionToken: string){
 
-  const statement = Database.prepare<unknown[],{ userID: number }>(`
+  const statement = getUserIDStatement ??= Database.prepare<unknown[],{ userID: number }>(`
     SELECT user_id as userID FROM sessions
     WHERE token = ?
     `);
@@ -23,7 +30,9 @@ export function getUserID(sessionToken: string){
   return (value ?? null);
 }
 export function getHashedPassword(email: string){
-  const statement = Database.prepare<unknown[], { userID: number, hashedPassword: string }>(`
+  const statement = 
+    getHashedPasswordStatement ??= 
+      Database.prepare<unknown[], { userID: number, hashedPassword: string }>(`
     SELECT id AS userID, password AS hashedPassword FROM users
     where email = ?
   `);
