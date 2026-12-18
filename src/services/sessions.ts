@@ -1,7 +1,7 @@
 import "server-only"
 
 import { createHash, randomBytes } from "node:crypto";
-import { addSessionToken, invalidateSessionToken, sessionExists } from "../database/queries";
+import { addSessionToken, invalidateSessionToken, sessionExists } from "@/database/queries/sessions";
 
 function hashSession(SessionToken: string){
   return createHash('sha256').update(SessionToken).digest("base64url");

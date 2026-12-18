@@ -1,7 +1,7 @@
 import "server-only"
 import { verify, hash } from 'argon2';
 
-import { getHashedPassword, insertNewUser } from '../database/queries';
+import { getHashedPassword, insertNewUser } from '../database/queries/users';
 
 export async function verifyCredentials(email: string, password: string){
   const user = getHashedPassword(email);
