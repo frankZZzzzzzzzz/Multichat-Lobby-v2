@@ -2,30 +2,121 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { useContext } from "react"
+import { Dispatch, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react"
 
 import { AuthContext } from "../AuthProvider";
 
 import styles from "./page.module.css"
+import { getAllSessions } from "@/actions/auth";
 
+type sessionType = {
+  userID: number, 
+  email: string
+};
 export default function NavBar(){
+  const [showList, setShowList] = useState<boolean>(false);
+  const [sessionList, setSessionList] = useState<sessionType[]>([]);
   const auth = useContext(AuthContext);
+  const accountContainerRef = useRef<HTMLDivElement>(null);
 
-  const imageURL = "/globe.svg";
+  const logoURL = "/globe.svg";
+  const accountsURL = "/window.svg"
+
+  //Get a list of the current valid cookie sessions 
+  useEffect(() => {
+    let cancel = false;
+    async function run(){
+      const allSessions = await getAllSessions();
+      if (!cancel)
+        setSessionList(allSessions);
+    }
+    run()
+    return ()=>{
+      cancel = true;
+    }
+  }, [setSessionList])
+
+  //Removes popup if clicked off
+  useEffect(() => {
+    function handleClick(event: Event){
+      if (!accountContainerRef.current)
+        return;
+
+      if (!accountContainerRef.current.contains(event.target as Node))
+        setShowList(false);
+      else if (!showList)
+        setShowList(true);
+    }
+    document.addEventListener("mouseup", handleClick);
+    return ()=>{
+      document.removeEventListener("mouseup", handleClick);
+    }
+  }, [])
+
   return (
     <nav className={styles.navigation_bar}>
-      <Link href="/home">
+      <Link href="/about">
         <Image 
-          src={imageURL} 
+          src={logoURL} 
           loading="eager"
           alt="Logo" 
           width={100}
           height={100}
         />
-        {auth?.userID 
-         ? <p>home</p>
-         : <></>}
       </Link>
+      <div className={styles.menu}>
+        <Link href="/home">
+          {auth?.userID 
+          ? <p>home</p>
+          : <></>}
+        </Link>
+      </div>
+      <div 
+        className={styles.account_icon_container}
+        ref={accountContainerRef}
+        >
+        <Image className={styles.account_icon}
+            onClick={()=>{
+              if (!showList)
+                setShowList(!showList)
+            }}
+            src={accountsURL} 
+            loading="eager"
+            alt="Logo" 
+            width={100}
+            height={100}
+          />
+        {showList && <AccountList sessions={sessionList} />}
+      </div>
     </nav>
   );
+}
+function AccountList({ sessions } : { sessions: sessionType[]}){
+  return(
+  <div className={styles.account_list_container}>
+    {
+      sessions.length === 0 ?
+      <li key={-1}>No Active Sessions Available</li> :
+      sessions.map((session) => 
+        <AccountListItem 
+          key={session.userID} 
+          userID={session.userID} 
+          email={session.email}
+        />
+      )
+    }
+  </div>
+  )
+}
+function AccountListItem( { userID, email } : { userID: number, email: string}){
+  const auth = useContext(AuthContext);
+  return(
+    <button
+      className={styles.account_list_item}
+      onClick={()=>auth?.setUserID(userID)}
+    >
+      <h3>{`User ID: ${userID}`}</h3>
+      <h4>{email}</h4>
+    </button>
+  )
 }

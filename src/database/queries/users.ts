@@ -7,6 +7,7 @@ import Database from "../db"
 let insertNewUserStatement: Statement | undefined;
 let getUserIDStatement: Statement | undefined;
 let getHashedPasswordStatement: Statement<unknown[], { userID: number, hashedPassword: string }> | undefined;
+let getEmailStatement: Statement<unknown[], { email: string }> | undefined;
 
 export function insertNewUser(email: string, hashedPassword: string){
   if (getHashedPassword(email) !== null)
@@ -39,4 +40,15 @@ export function getHashedPassword(email: string){
 
   const value = statement.get(email);
   return (value ?? null);
+}
+export function getEmail(userID: number){
+  const statement = 
+    getEmailStatement ??= 
+      Database.prepare<unknown[], { email: string }>(`
+    SELECT email FROM users
+    WHERE id = ?
+  `)
+
+  const email = statement.get(userID)?.email;
+  return (email ?? null)
 }

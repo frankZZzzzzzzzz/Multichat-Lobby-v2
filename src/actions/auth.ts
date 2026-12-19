@@ -5,8 +5,9 @@ import { cookies } from 'next/headers';
 import { ResponseCookie } from 'next/dist/compiled/@edge-runtime/cookies';
 
 import { verifyCredentials } from '@/services/users';
-import { createSession, destroySession, validateSessionToken } from '@/services/sessions';
+import { createSession, destroySession, getSessionUserInfo, validateSessionToken } from '@/services/sessions';
 import { AuthContextType, AuthenticationFailure, AuthenticationSuccess } from "@/types/authentication";
+import { getEmail } from "@/database/queries/users";
 
 
 function sessionCookieName(userID: number){
@@ -69,8 +70,11 @@ export async function validateSession(userID: number)
   const sessionCookie = cookieStore.get(`session_${userID}`);
 
   if (sessionCookie){
-    validateSessionToken(sessionCookie.value);
-    return sessionCookieUserID(sessionCookie.name)
+    const userID = validateSessionToken(sessionCookie.value);
+    if (userID)
+      return userID;
+
+    cookieStore.delete(`session_${userID}`);
   }
   return (null);
 }
@@ -84,4 +88,22 @@ export async function validateRandomAvailableSession(){
 
   validateSessionToken(session.value);
   return (sessionCookieUserID(session.name));
+}
+
+export async function getAllSessions(){
+  const cookieStore = await cookies();
+  const allSessions = cookieStore.getAll().filter(({ name }) => name.startsWith("session_"));
+
+  const allActiveSessionInfo: { userID: number, email: string }[] = [];
+
+  allSessions.forEach((session) => {
+    const userInfo = getSessionUserInfo(session.value);
+
+    if (userInfo)
+      allActiveSessionInfo.push(userInfo);
+    else
+      cookieStore.delete(session.name);
+  })
+
+  return (allActiveSessionInfo);
 }
