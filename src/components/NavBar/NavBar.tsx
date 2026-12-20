@@ -4,7 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Dispatch, SetStateAction, useCallback, useContext, useEffect, useRef, useState } from "react"
 
-import { AuthContext } from "../AuthProvider";
+import { AuthContext } from "../Providers/AuthProvider";
 
 import styles from "./page.module.css"
 import { getAllSessions } from "@/actions/auth";
@@ -16,7 +16,6 @@ type sessionType = {
 export default function NavBar(){
   const [showList, setShowList] = useState<boolean>(false);
   const [sessionList, setSessionList] = useState<sessionType[]>([]);
-  const auth = useContext(AuthContext);
   const accountContainerRef = useRef<HTMLDivElement>(null);
 
   const logoURL = "/globe.svg";
@@ -64,13 +63,7 @@ export default function NavBar(){
           height={100}
         />
       </Link>
-      <div className={styles.menu}>
-        <Link href="/home">
-          {auth?.userID 
-          ? <p>home</p>
-          : <></>}
-        </Link>
-      </div>
+      <MenuItems/>
       <div 
         className={styles.account_icon_container}
         ref={accountContainerRef}
@@ -91,12 +84,33 @@ export default function NavBar(){
     </nav>
   );
 }
+function MenuItems(){
+  const auth = useContext(AuthContext);
+  return(
+    <div className={styles.menu}>
+      <div>
+        <Link href="/home">
+          {auth?.userID 
+          ? <p>home</p>
+          : <></>}
+        </Link>
+      </div>
+      <div>
+        <Link href="/chat">
+          {auth?.userID 
+          ? <p>chat</p>
+          : <></>}
+        </Link>
+      </div>
+    </div>
+  )
+}
 function AccountList({ sessions } : { sessions: sessionType[]}){
   return(
   <div className={styles.account_list_container}>
     {
       sessions.length === 0 ?
-      <li key={-1}>No Active Sessions Available</li> :
+      <li key={-1}>No logged in Accounts</li> :
       sessions.map((session) => 
         <AccountListItem 
           key={session.userID} 

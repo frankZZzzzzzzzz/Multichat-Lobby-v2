@@ -3,7 +3,7 @@
 import { useContext } from "react";
 import { useRouter } from "next/navigation";
 
-import { AuthContext } from "../../../components/AuthProvider";
+import { AuthContext } from "../../../components/Providers/AuthProvider";
 
 export default function Page() {
   const auth = useContext(AuthContext);

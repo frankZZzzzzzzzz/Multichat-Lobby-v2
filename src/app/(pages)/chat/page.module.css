@@ -1,0 +1,47 @@
+.page{
+  display: grid;
+  grid-template-columns: auto 1fr;
+  flex: 1;
+  min-height: 0;
+}
+.chat_list{
+  display: flex;
+  flex-direction: column;
+
+  border-right: 1px solid black;
+  padding-right: 10px;
+  min-width: 0;
+}
+.lobby_header{
+  margin: 3px;
+}
+.lobby_item{
+  border: 1px solid black;
+  background-color: var(--button-color);
+  text-align: left;
+}
+.lobby_item:hover{
+  background-color: var(--button-hover-color);
+}
+.lobby_item:active{
+  background-color: var(--button-active-color);
+}
+.lobby_section{
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+.lobby_interactive{
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+.input_container{
+  display: flex;
+}
+.lobby_input{
+  flex: 1;
+  min-height: 3rem;
+  vertical-align: top;
+}
+.lobby_settings{
+  border-left: 1px solid black;
+}

@@ -2,7 +2,7 @@
 
 import { ReactNode, useState, useEffect, createContext, useCallback } from "react";
 
-import { AuthContextType } from "../types/authentication";
+import { AuthContextType } from "../../types/authentication";
 import { validateRandomAvailableSession, logoutSession, validateSession } from "@/actions/auth"
 
 export const AuthContext = createContext<AuthContextType | null>(null);
@@ -39,7 +39,6 @@ export default function AuthProvider( { children } : { children: ReactNode} ){
       
       if (!cancel)
         setUserID(returnedUserID)
-      console.log("DONE", returnedUserID);
     }
     run();
     return (() => {
