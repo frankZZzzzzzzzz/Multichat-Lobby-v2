@@ -33,7 +33,7 @@ db.exec(`
       SET
         name = CAST(New.id AS TEXT)
       WHERE
-        id = New.id
+        id = New.id;
     END;
 
     CREATE TABLE IF NOT EXISTS messages (
