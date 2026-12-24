@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import Providers from "../components/Providers"
+import Providers from "../components/InitializationProviders"
 import NavBar from "../components/NavBar/NavBar"
 
 import styles from "./page.module.css"

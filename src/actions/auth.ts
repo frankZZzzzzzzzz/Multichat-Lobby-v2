@@ -86,8 +86,11 @@ export async function validateRandomAvailableSession(){
   if (!session)
     return (null);
 
-  validateSessionToken(session.value);
-  return (sessionCookieUserID(session.name));
+  const userID = validateSessionToken(session.value);
+  if (!userID)
+    return (null);
+
+  return (userID);
 }
 
 export async function getAllSessions(){
