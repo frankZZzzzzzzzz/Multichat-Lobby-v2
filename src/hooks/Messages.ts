@@ -43,7 +43,7 @@ export class Messages{
   }
 
   constructor(userID: number){
-    this.chatSocket = new ChatSocket(userID, this.updateMessages);
+    this.chatSocket = new ChatSocket(userID, (message)=>this.updateMessages(message));
     this.allMessages = [];
     this.errorMessage = "";
   }

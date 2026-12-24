@@ -23,7 +23,7 @@ export class ChatSocket {
 
     this.userID = userID;
     this.socket = new WebSocket(url)
-    this.socket.onmessage = this.handleMessage;
+    this.socket.onmessage = (message)=>this.handleMessage(message);
 
     this.updateMessageListener = updateMessageListener;
   }
