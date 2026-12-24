@@ -1,2 +1,4 @@
 # Todo
-- Add lobbies user is connected to, to database
+- Finish Server side of Web Socket
+- Implement message component
+- Polish Lobby component
