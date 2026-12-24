@@ -16,25 +16,16 @@ export class Messages{
   private updateMessages(message: BroadCastType){
     switch(message.type){
       case "new_message": 
-        this.updateOrInsert([{
-          message: message.message,
-          messageID: message.messageID,
-          unixTimeStamp: message.unixTimeStamp,
-          userID: message.userID
-        }]); break;
-      case "altered_message": 
-        this.updateOrInsert([{
-          message: message.message,
-          messageID: message.messageID,
-          unixTimeStamp: message.unixTimeStamp,
-          userID: message.userID
-        }]); break;
+      case "altered_message": {
+        const { type, ...data} = message;
+        this.updateOrInsert([data]);
+        break;
+      }
       case "deleted_message":
         this.allMessages = this.allMessages.filter( oldMessage => oldMessage.messageID !== message.messageID );
         this.alertMessageListeners();
         break;
     }
-    this.updateOrInsert([message]);
   }
   private alertMessageListeners(){
     this.Listeners.forEach(l => l());
@@ -175,12 +166,14 @@ export function useMessages(store: Messages){
   return useSyncExternalStore(
     store.subscribeToLobby,
     store.getLobbyMessages,
+    store.getLobbyMessages
   );
 }
 
 export function useErrors(store: Messages){
   return useSyncExternalStore(
     store.subscribeToError,
+    store.getErrorMessage,
     store.getErrorMessage
   )
 }
