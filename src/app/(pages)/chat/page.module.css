@@ -38,9 +38,15 @@
   display: flex;
 }
 .lobby_input{
+  resize: none;
   flex: 1;
+  field-sizing: content;
   min-height: 3rem;
+  max-height: 20rem;
+  overflow-y: auto;
   vertical-align: top;
+  box-sizing: border-box
+  
 }
 .lobby_settings{
   border-left: 1px solid black;

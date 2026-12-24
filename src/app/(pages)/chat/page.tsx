@@ -71,10 +71,12 @@ function LobbySection( { currentLobby } : { currentLobby: number | null}){
         />
         <LobbyMessages />
         <LobbyInput
-          placeholder={currentLobby ? "Type Here and press Enter to Send Message" : "No Lobby Selected"}
+          placeholder={currentLobby ? 
+              "Type Here and press Enter to Send Message" : 
+              "No Lobby Selected"}
         />
       </div>
-      {settingsOpen && <LobbySettings/>}
+      {settingsOpen && <LobbySettings currentLobby={currentLobby}/>}
     </div>
   )
 }
@@ -94,20 +96,24 @@ function LobbyMessages(){
     </>
   )
 }
-function LobbyInput( { placeholder }: { placeholder: string} ){
+function LobbyInput( { placeholder } : { placeholder: string } ){
   return(
     <div className={styles.input_container}>
-      <textarea 
+      <textarea
+        disabled={false}
         className={styles.lobby_input}
         placeholder={placeholder}
       />
     </div>
   )
 }
-function LobbySettings(){
+function LobbySettings( { currentLobby } : { currentLobby : number | null }){
   return(
   <div className={styles.lobby_settings}>
-    No Available Settings So far
+    { !currentLobby ?
+      "No Lobby Selected" :
+      "No Available Settings So far"
+    }
   </div>
   )
 }

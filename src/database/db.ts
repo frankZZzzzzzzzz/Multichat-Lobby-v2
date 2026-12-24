@@ -47,6 +47,9 @@ db.exec(`
       FOREIGN KEY (lobby_id) REFERENCES lobbies(id) ON DELETE CASCADE
     );
     
+    CREATE INDEX idx_messages_lobby
+    ON messages(lobby_id);
+    
     CREATE TABLE IF NOT EXISTS lobby_members (
       lobby_id INT,
       user_id INT,
