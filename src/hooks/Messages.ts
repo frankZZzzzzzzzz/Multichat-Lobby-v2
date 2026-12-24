@@ -121,17 +121,17 @@ export class Messages{
     const newMessages = response.data;
     this.updateOrInsert(newMessages);
   }
-  getLobbyMessages(){
+  getLobbyMessages = ()=>{
     return this.allMessages;
   }
-  subscribeToLobby(cb: () => void){
+  subscribeToLobby = (cb: () => void) => {
     this.Listeners.add(cb);
     return () => this.Listeners.delete(cb);
   }
-  getErrorMessage(){
+  getErrorMessage = () => {
     return this.errorMessage;
   }
-  subscribeToError(cb: () => void){
+  subscribeToError = (cb: () => void) => {
     this.errorListeners.add(cb);
     return () => this.errorListeners.delete(cb);
   }

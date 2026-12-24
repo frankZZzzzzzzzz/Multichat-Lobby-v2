@@ -28,7 +28,7 @@ export class ChatSocket {
     this.updateMessageListener = updateMessageListener;
   }
   private handleMessage(message: MessageEvent<any>){
-    const response = message.data as ServerSendType;
+    const response = JSON.parse(message.data) as ServerSendType;
 
     if (response.type === "request_response"){
       requests.get(response.requestID)?.resolve(response);
