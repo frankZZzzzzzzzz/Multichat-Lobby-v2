@@ -16,9 +16,9 @@ const requests: Map<RequestID, RequestFullFillment> = new Map();
 export class ChatSocket {
   userID: number;
   private socket: WebSocket;
-  private updateMessageListener: (message: Message) => void;
+  private updateMessageListener: (message: BroadCastType) => void;
 
-  constructor (userID: number, updateMessageListener: (message: Message) => void){
+  constructor (userID: number, updateMessageListener: (message: BroadCastType) => void){
     const url = new URL(SERVER_ADDRESS);
 
     this.userID = userID;
@@ -37,11 +37,7 @@ export class ChatSocket {
       this.handleBroadCastMessage(response)
   }
   private handleBroadCastMessage(message: BroadCastType){
-    switch (message.type){
-      case "new_message": break;
-      case "altered_message": break;
-      case "deleted_message": break;
-    }
+    this.updateMessageListener(message)
   }
   private sendAndWaitResponse(data: ClientRequestType)
     : Promise<ServerSendType>{
