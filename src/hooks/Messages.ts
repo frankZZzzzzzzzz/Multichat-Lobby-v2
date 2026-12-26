@@ -1,10 +1,10 @@
-import { useState, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 import { Message } from "@/types/lobby";
 import { ChatSocket } from "../lib/Messages/chatSocket";
 import { BroadCastType, RequestResponse, ServerSendType } from "@/types/chatSocket";
 
-export class Messages{
+export class MessageStore {
   private chatSocket: ChatSocket | undefined;
 
   private allMessages: Message[]; 
@@ -60,10 +60,12 @@ export class Messages{
     this.setError(errorText);
   }
 
-  constructor(userID: number){
-    this.chatSocket = new ChatSocket(userID, (message)=>this.updateMessages(message));
+  constructor(){
     this.allMessages = [];
     this.errorMessage = "";
+  }
+  connect(userID: number){
+    this.chatSocket = new ChatSocket(userID, (message)=>this.updateMessages(message));
   }
   async setActiveLobby(lobbyID: number){
     const data = await this.request(
@@ -161,8 +163,12 @@ export class Messages{
     this.errorListeners.add(cb);
     return () => this.errorListeners.delete(cb);
   }
+  closeConnection(){
+    this.chatSocket?.close();
+    this.chatSocket = undefined;
+  }
 }
-export function useMessages(store: Messages){
+export function useMessages(store: MessageStore){
   return useSyncExternalStore(
     store.subscribeToLobby,
     store.getLobbyMessages,
@@ -170,7 +176,7 @@ export function useMessages(store: Messages){
   );
 }
 
-export function useErrors(store: Messages){
+export function useErrors(store: MessageStore){
   return useSyncExternalStore(
     store.subscribeToError,
     store.getErrorMessage,

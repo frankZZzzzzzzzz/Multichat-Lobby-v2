@@ -5,7 +5,6 @@ const SERVER_ADDRESS = "ws://localhost:3001"
 import crypto from "node:crypto";
 
 import { ClientRequestType, ClientSendType, ServerSendType, BroadCastType, RequestResponse } from "@/types/chatSocket";
-import { Message } from "@/types/lobby";
 
 type RequestID =  string;
 type RequestFullFillment = {
@@ -41,7 +40,7 @@ export class ChatSocket {
   }
   private sendAndWaitResponse(data: ClientRequestType)
     : Promise<ServerSendType>{
-    if (this.socket.readyState !== WebSocket.OPEN){
+    if (!this.socket || this.socket.readyState !== WebSocket.OPEN){
       return Promise.reject(new Error("Server not Connected"))
     }
 
