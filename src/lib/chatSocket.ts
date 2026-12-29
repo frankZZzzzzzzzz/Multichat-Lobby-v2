@@ -2,8 +2,6 @@
 const REQUEST_TIMEOUT_DURATION = 1500;
 const SERVER_ADDRESS = "ws://localhost:3001"
 
-import crypto from "node:crypto";
-
 import { ClientRequestType, ClientSendType, ServerSendType, BroadCastType, RequestResponse } from "@/types/chatSocket";
 
 type RequestID =  string;

@@ -16,7 +16,9 @@ export default function ChatPage(){
   const messageStore = useMemo(() => new MessageStore(), [userID]);
 
   useEffect(() => {
-    messageStore.connect(userID!);
+    if (!userID)
+      return;
+    messageStore.connect(userID);
     return () => messageStore.closeConnection();
   }, [messageStore, userID]);
 
@@ -119,7 +121,7 @@ function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
     }];
   }
     */
-   
+
   return(
     <div className={styles.lobby_messages}>
       {messages.map(message => <MessageItem key={message.messageID} message={message}/>)}

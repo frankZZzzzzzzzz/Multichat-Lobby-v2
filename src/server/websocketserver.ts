@@ -11,6 +11,7 @@ import { validateSessionToken } from "@/services/sessions";
 import { Message } from "@/types/lobby";
 import { addMessage, deleteMessage, editMessage } from "@/services/messages";
 import { getDBNextMessages, getDBPrevMessages, getDBRecentMessages } from "@/database/queries/messages";
+import { getMemberRole } from "@/database/queries/lobbies";
 
 const wss = new WebSocketServer({ port: 3001 });
 const ActiveLobbyMapper = new Map<WebSocket, number>();
@@ -33,6 +34,7 @@ wss.on("connection", (socket, request) => {
 
   socket.on("close", ()=>{
     console.log("Client Disconnected");
+    ActiveLobbyMapper.delete(socket);
   })
   socket.on("message", (raw) => {
     let data: ClientSendType;
@@ -138,7 +140,12 @@ function handleDeleteMessage(socket: WebSocket, data: ClientSendType){
   writeRequestResponse(socket, data, "success", []);
 }
 function handleSetActiveLobby(socket: WebSocket, data: ClientSendType){
-  ActiveLobbyMapper.set(socket, (data.request as ClientSetActiveLobbyQuery).lobbyID);
+  const request = data.request as ClientSetActiveLobbyQuery;
+  if (!getMemberRole(request.lobbyID, data.userID)){
+    writeRequestResponse(socket, data, "failure");
+    return;
+  }
+  ActiveLobbyMapper.set(socket, request.lobbyID);
   writeRequestResponse(socket, data, "success", [])
 }
 function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success", sendMessages: Message[] | null) : void; 
@@ -163,5 +170,4 @@ function broadcast(wss: WebSocketServer, data: BroadCastType, exception: WebSock
 }
 function closeSocketAuthFailure(socket: WebSocket){
   socket.close(1008, "Authentication Failure");
-  ActiveLobbyMapper.clear();
 }

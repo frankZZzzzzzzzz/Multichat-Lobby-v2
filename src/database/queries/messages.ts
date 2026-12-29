@@ -17,7 +17,7 @@ export function insertDBMessage(lobbyID: number, userID: number, message: string
   const statement = addMessageStatement ??= Database.prepare(`
     INSERT INTO messages (lobby_id, user_id, message)
     VALUES (?, ?, ?)
-    RETURNING user_id as userID, id as MessageID, created_at as unixTimeStamp, message as text;
+    RETURNING user_id as userID, id as messageID, created_at as unixTimeStamp, message as text;
   `);
   
   return statement.get(lobbyID, userID, message) as Message;
@@ -27,7 +27,7 @@ export function updateDBMessage(messageID: number, updatedMessage: string){
     UPDATE messages
     SET message = ?
     WHERE id = ?
-    RETURNING user_id as userID, id as MessageID, created_at as unixTimeStamp, message as text;
+    RETURNING user_id as userID, id as messageID, created_at as unixTimeStamp, message as text;
   `);
   
   return statement.get(updatedMessage, messageID) as Message;
