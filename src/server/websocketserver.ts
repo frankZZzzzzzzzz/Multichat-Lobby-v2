@@ -10,7 +10,7 @@ import { sessionCookieName } from "@/actions/auth";
 import { validateSessionToken } from "@/services/sessions";
 import { Message } from "@/types/lobby";
 import { addMessage, deleteMessage, editMessage } from "@/services/messages";
-import { getDBNextMessages, getDBRecentMessages } from "@/database/queries/messages";
+import { getDBNextMessages, getDBPrevMessages, getDBRecentMessages } from "@/database/queries/messages";
 
 const wss = new WebSocketServer({ port: 3001 });
 const ActiveLobbyMapper = new Map<WebSocket, number>();
@@ -34,14 +34,19 @@ wss.on("connection", (socket, request) => {
   socket.on("close", ()=>{
     console.log("Client Disconnected");
   })
-  socket.on("message", (data) => {
+  socket.on("message", (raw) => {
+    let data: ClientSendType;
+    try { data = JSON.parse(raw.toString()); } catch { return; }
+    if (!data?.request)
+      return;
+
     //Check if session still valid
     if (!validate()){
       closeSocketAuthFailure(socket);
       return;
     }
     //Checks if active lobby set
-    if (!ActiveLobbyMapper.get(socket)){
+    if (!ActiveLobbyMapper.get(socket) && data.request.type !== "set_active_lobby"){
       writeRequestResponse(socket, data.valueOf() as ClientSendType, "failure");
       return;
     }
@@ -96,7 +101,7 @@ function handleGetNextMessages(socket: WebSocket, data: ClientSendType){
 function handleGetPrevMessages(socket: WebSocket, data: ClientSendType){
   const lobbyID = ActiveLobbyMapper.get(socket)!;
   const request = data.request as ClientRequestPrevMessagesQuery;
-  const returnedMessage = getDBNextMessages(lobbyID, request.messageID, 20);
+  const returnedMessage = getDBPrevMessages(lobbyID, request.messageID, 20);
   if (!returnedMessage){
     writeRequestResponse(socket, data, "failure")
     return;
