@@ -12,7 +12,8 @@ export type ClientRequestType =
 { type: "request_recent_messages" } | 
 { type: "edit_message" } & ClientEditMessageQuery | 
 { type: "delete_message" } & ClientDeleteMessageQuery |
-{ type: "set_active_lobby" } & ClientSetActiveLobbyQuery;
+{ type: "set_active_lobby" } & ClientSetActiveLobbyQuery | 
+{ type: "request_lobby_list" };
 
 export type ClientNewMessageQuery = {
   text: string,
@@ -35,16 +36,26 @@ export type ClientSetActiveLobbyQuery = {
 }
 
 export type ServerSendType = RequestResponse | BroadCastType;
-export type RequestResponse = ClientSendType & ({
-  type: "request_response"
+export type RequestResponse = ClientSendType & (MessageResponse | LobbyResponse)
+export type MessageResponse = {
+  type: "message_response"
+} & ({
   result: "success"
-  data: Message[]
+  data: Message[] | null
 } | {
-  type: "request_response"
+  result: "failure"
+  data: null
+})
+export type LobbyResponse = {
+  type: "lobby_response"
+} & ({
+  result: "success"
+  data: number[] | null
+} | {
   result: "failure"
   data: null
 })
 export type BroadCastType = 
-{ type: "new_message", data: Message } | 
-{ type: "altered_message", data: Message } | 
-{ type: "deleted_message", data: Message };
+{ type: "broadcast_new_message", data: Message } | 
+{ type: "broadcast_altered_message", data: Message } | 
+{ type: "broadcast_deleted_message", data: Message };

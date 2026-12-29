@@ -15,13 +15,13 @@ export class MessageStore {
 
   private updateMessages(message: BroadCastType){
     switch(message.type){
-      case "new_message": 
-      case "altered_message": {
+      case "broadcast_new_message": 
+      case "broadcast_altered_message": {
         const newMessage = message.data;
         this.updateOrInsert([newMessage]);
         break;
       }
-      case "deleted_message":
+      case "broadcast_deleted_message":
         const deletedMessage = message.data;
         this.allMessages = this.allMessages.filter( oldMessage => oldMessage.messageID !== deletedMessage.messageID );
         this.alertMessageListeners();
@@ -68,6 +68,12 @@ export class MessageStore {
   connect(userID: number){
     this.chatSocket = new ChatSocket(userID, (message)=>this.updateMessages(message));
   }
+  async loadLobbyList(){
+    const data = await this.request(
+      ,
+      "Could not get Lobby List"
+    )
+  }
   async setActiveLobby(lobbyID: number){
     const data = await this.request(
       this.chatSocket!.setActiveLobby(lobbyID),
@@ -83,7 +89,8 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.getRecentMessage(),
       "Could not Load Messages"
-    )
+    ) as Message[] | null;
+
     if (!data)
       return;
 
@@ -96,7 +103,7 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.editMessageRequest(messageID, newMessage),
       "Could not Edit Message"
-    )
+    ) as Message[] | null
 
     if (!data)
       return;
@@ -107,7 +114,7 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.deleteMessageRequest(messageID),
       "Unable to Delete Message"
-    )
+    ) as Message[] | null
     if (!data)
       return;
 
@@ -118,7 +125,8 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.createMessagesRequest(message),
       "Unable to Create Message"
-    )
+    ) as Message[] | null
+
     if (!data)
       return;
 
@@ -131,7 +139,8 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.getPrevMessages(this.allMessages.at(0)!.messageID),
       "Unable to Load Previous Messages"
-    )
+    ) as Message[] | null
+
     if (!data)
       return;
 
@@ -144,7 +153,8 @@ export class MessageStore {
     const data = await this.request(
       this.chatSocket!.getNextMessages(this.allMessages.at(-1)!.messageID),
       "Unable to Load Next Messages"
-    )
+    ) as Message[] | null
+    
     if (!data)
       return;
 

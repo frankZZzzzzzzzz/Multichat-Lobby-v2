@@ -35,15 +35,8 @@ export default function ChatPage(){
 }
 
 function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<number | null>> }){
+  const messageStore = useContext(MessageStoreContext);
   const userID = useContext(AuthContext)!.userID!;
-
-  const { data: allLobbyIDs, isLoading, error } = useQuery<number[]>({
-    queryKey: ["user", userID],
-    queryFn: () => {
-      return ([]);
-    },
-    refetchOnMount: "always"
-  })
   
   return (
     <div className={styles.lobby_list}>
@@ -60,7 +53,7 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
         allLobbyIDs!.length === 0 ?
         "No Current Lobbies" 
         :
-        allLobbyIDs!.map( (lobbyID) => {
+        allLobbyIDs!.map((lobbyID) => {
           return <LobbyItem 
             key={lobbyID} 
             lobbyID={lobbyID} 
@@ -140,10 +133,10 @@ const MessageItem = memo(function MessageItem( { message } : {message: Message})
   )
 })
 function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
+  const messageStore = useContext(MessageStoreContext);
   const placeholder = currentLobbyID ? 
     "Type Here and press Enter to Send Message" : 
     "No Lobby Selected";
-
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>){
@@ -152,11 +145,24 @@ function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
     textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
   }
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>){
+    if (e.key != "Enter" || e.shiftKey || e.nativeEvent.isComposing)
+      return;
+    e.preventDefault();
+
+    const text = e.currentTarget.value.trim();
+    if (!text || currentLobbyID === null) 
+      return;
+    messageStore!.addMessage(text);
+    e.currentTarget.value = "";
+    e.currentTarget.style.height = "auto";
+  }
   return(
     <div className={styles.input_container}>
       <textarea
         ref={textAreaRef}
         onChange={handleChange}
+        onKeyDown={handleKeyDown}
         disabled={false}
         className={styles.lobby_input}
         placeholder={placeholder}

@@ -2,7 +2,7 @@
 const SERVER_ADDRESS = "ws://localhost:3001";
 
 import "server-only"
-import { BroadCastType, ClientDeleteMessageQuery, ClientEditMessageQuery, ClientNewMessageQuery, ClientRequestNextMessagesQuery, ClientRequestPrevMessagesQuery, ClientSendType, ClientSetActiveLobbyQuery, RequestResponse, ServerSendType } from "@/types/chatSocket";
+import { BroadCastType, ClientDeleteMessageQuery, ClientEditMessageQuery, ClientNewMessageQuery, ClientRequestNextMessagesQuery, ClientRequestPrevMessagesQuery, ClientSendType, ClientSetActiveLobbyQuery, LobbyResponse, MessageResponse, RequestResponse, ServerSendType } from "@/types/chatSocket";
 import { WebSocketServer, WebSocket } from "ws"
 import { parseCookie, Cookies } from "cookie"
 
@@ -160,15 +160,23 @@ function handleSetActiveLobby(socket: WebSocket, data: ClientSendType){
   ActiveLobbyMapper.set(socket, request.lobbyID);
   writeRequestResponse(socket, data, "success", [])
 }
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success", sendMessages: Message[] | null) : void; 
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "failure", sendMessages?: null) : void; 
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: string, sendMessages: Message[] | null = null){
-  writeToSocket(socket, {
-    ...data,
-    type: "request_response",
-    result,
-    data: sendMessages
-  } as RequestResponse);
+function writeMessageResponse(socket: WebSocket, data: ClientSendType, result: "success", sendMessages: Message[]) : void; 
+function writeMessageResponse(socket: WebSocket, data: ClientSendType, result: "failure", sendMessages?: null) : void; 
+function writeMessageResponse(socket: WebSocket, data: ClientSendType, result: "success" | "failure", sendMessages: Message[] | null = null){
+  const response: MessageResponse = result == "success"
+  ? { type: "message_response", result: "success", data: sendMessages! }
+  : { type: "message_response", result: "failure", data: null };
+  
+  writeToSocket(socket, { ...data, ...response });
+}
+function writeLobbyResponse(socket: WebSocket, data: ClientSendType, result: "success", sendLobbies: number[]) : void; 
+function writeLobbyResponse(socket: WebSocket, data: ClientSendType, result: "failure", sendLobbies?: null) : void; 
+function writeLobbyResponse(socket: WebSocket, data: ClientSendType, result: string, sendLobbies: number[] | null = null){
+  const response: LobbyResponse = result == "success"
+  ? { type: "lobby_response", result: "success", data: sendLobbies! }
+  : { type: "lobby_response", result: "failure", data: null };
+
+  writeToSocket(socket, { ...data, ...response});
 }
 
 function writeToSocket(socket: WebSocket, data: ServerSendType){

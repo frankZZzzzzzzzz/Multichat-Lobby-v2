@@ -2,7 +2,7 @@
 const REQUEST_TIMEOUT_DURATION = 1500;
 const SERVER_ADDRESS = "ws://localhost:3001"
 
-import { ClientRequestType, ClientSendType, ServerSendType, BroadCastType, RequestResponse } from "@/types/chatSocket";
+import { ClientRequestType, ClientSendType, ServerSendType, BroadCastType, RequestResponse, LobbyResponse } from "@/types/chatSocket";
 
 type RequestID =  string;
 type RequestFullFillment = {
@@ -11,7 +11,7 @@ type RequestFullFillment = {
 const requests: Map<RequestID, RequestFullFillment> = new Map();
 
 export class ChatSocket {
-  userID: number;
+  private userID: number;
   private ready: Promise<void>;
   private socket: WebSocket;
   private updateMessageListener: (message: BroadCastType) => void;
@@ -34,11 +34,11 @@ export class ChatSocket {
   private handleMessage(message: MessageEvent<any>){
     const response = JSON.parse(message.data) as ServerSendType;
 
-    if (response.type === "request_response"){
-      requests.get(response.requestID)?.resolve(response);
+    if (response.type.substring(0, 10) === "broadcast"){
+      requests.get((response as RequestResponse).requestID)?.resolve(response);
     }
     else
-      this.handleBroadCastMessage(response)
+      this.handleBroadCastMessage(response as BroadCastType)
   }
   private handleBroadCastMessage(message: BroadCastType){
     this.updateMessageListener(message)
@@ -70,13 +70,16 @@ export class ChatSocket {
       this.socket.send(sendString);
     }));
   }
-
+  async getLobbyList(){
+    return await this.sendAndWaitResponse({
+      type: "request_lobby_list"
+    } satisfies ClientRequestType)
+  }
   async setActiveLobby(lobbyID: number){
-    const response = await this.sendAndWaitResponse({
+    return await this.sendAndWaitResponse({
       type: "set_active_lobby",
       lobbyID
     } satisfies ClientRequestType)
-    return (response as RequestResponse);
   }
   async createMessagesRequest(message: string){
     return await this.sendAndWaitResponse({
