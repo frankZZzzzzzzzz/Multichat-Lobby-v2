@@ -12,6 +12,7 @@ const requests: Map<RequestID, RequestFullFillment> = new Map();
 
 export class ChatSocket {
   userID: number;
+  private ready: Promise<void>;
   private socket: WebSocket;
   private updateMessageListener: (message: BroadCastType) => void;
 
@@ -24,6 +25,11 @@ export class ChatSocket {
     this.socket.onmessage = (message)=>this.handleMessage(message);
 
     this.updateMessageListener = updateMessageListener;
+    this.ready = new Promise((resolve, reject) => {
+      this.socket.onopen = () => resolve();
+      this.socket.onclose = () => reject(new Error("Server not Connected"))
+    });
+    this.ready.catch(() => {});
   }
   private handleMessage(message: MessageEvent<any>){
     const response = JSON.parse(message.data) as ServerSendType;
@@ -37,8 +43,10 @@ export class ChatSocket {
   private handleBroadCastMessage(message: BroadCastType){
     this.updateMessageListener(message)
   }
-  private sendAndWaitResponse(data: ClientRequestType)
+  private async sendAndWaitResponse(data: ClientRequestType)
     : Promise<ServerSendType>{
+    await this.ready;
+
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN){
       return Promise.reject(new Error("Server not Connected"))
     }

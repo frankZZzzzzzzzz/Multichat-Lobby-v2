@@ -58,10 +58,10 @@ wss.on("connection", (socket, request) => {
 
 function handleMessage(socket: WebSocket, data: ClientSendType){
   switch (data.request.type){
-    case "new_message":             handleNewMessage(socket, data); break;
     case "request_next_messages":   handleGetNextMessages(socket, data); break;
     case "request_prev_messages":   handleGetPrevMessages(socket, data); break;
     case "request_recent_messages": handleGetRecentMessages(socket, data); break;
+    case "new_message":             handleNewMessage(socket, data); break;
     case "edit_message":            handleEditMessage(socket, data); break;
     case "delete_message":          handleDeleteMessage(socket, data); break;
     case "set_active_lobby":        handleSetActiveLobby(socket, data); break;
@@ -80,15 +80,6 @@ function validateSession(cookie: Cookies, userID: number | null){
     return false;
 
   return true;
-}
-function handleNewMessage(socket: WebSocket, data: ClientSendType){
-  const lobbyID = ActiveLobbyMapper.get(socket)!;
-  const returnedMessage = addMessage(lobbyID, data.userID, (data.request as ClientNewMessageQuery).text);
-  if (!returnedMessage){
-    writeRequestResponse(socket, data, "failure")
-    return;
-  }
-  writeRequestResponse(socket, data, "success", [returnedMessage]);
 }
 function handleGetNextMessages(socket: WebSocket, data: ClientSendType){
   const lobbyID = ActiveLobbyMapper.get(socket)!;
@@ -119,6 +110,19 @@ function handleGetRecentMessages(socket: WebSocket, data: ClientSendType){
   }
   writeRequestResponse(socket, data, "success", returnedMessage);
 }
+function handleNewMessage(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const returnedMessage = addMessage(lobbyID, data.userID, (data.request as ClientNewMessageQuery).text);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", [returnedMessage]);
+  broadcast(wss, lobbyID, {
+    type: "new_message",
+    data: returnedMessage
+  } satisfies BroadCastType, socket)
+}
 function handleEditMessage(socket: WebSocket, data: ClientSendType){
   const lobbyID = ActiveLobbyMapper.get(socket)!;
   const request = data.request as ClientEditMessageQuery;
@@ -128,16 +132,24 @@ function handleEditMessage(socket: WebSocket, data: ClientSendType){
     return;
   }
   writeRequestResponse(socket, data, "success", [returnedMessage]);
+  broadcast(wss, lobbyID, {
+    type: "altered_message",
+    data: returnedMessage
+  } satisfies BroadCastType, socket)
 }
 function handleDeleteMessage(socket: WebSocket, data: ClientSendType){
   const lobbyID = ActiveLobbyMapper.get(socket)!;
   const request = data.request as ClientDeleteMessageQuery;
-  const completed = deleteMessage(lobbyID, data.userID, request.messageID);
-  if (!completed){
+  const deletedMessage = deleteMessage(lobbyID, data.userID, request.messageID);
+  if (!deletedMessage){
     writeRequestResponse(socket, data, "failure")
     return;
   }
   writeRequestResponse(socket, data, "success", []);
+  broadcast(wss, lobbyID, {
+    type: "deleted_message",
+    data: deletedMessage
+  } satisfies BroadCastType, socket)
 }
 function handleSetActiveLobby(socket: WebSocket, data: ClientSendType){
   const request = data.request as ClientSetActiveLobbyQuery;
@@ -163,9 +175,9 @@ function writeToSocket(socket: WebSocket, data: ServerSendType){
   if (socket.readyState === WebSocket.OPEN)
     socket.send(JSON.stringify(data));
 }
-function broadcast(wss: WebSocketServer, data: BroadCastType, exception: WebSocket | null = null){
+function broadcast(wss: WebSocketServer, lobbyID: number, data: BroadCastType, exception: WebSocket | null = null){
   for (const webSocket of wss.clients)
-    if (webSocket !== exception && webSocket.readyState === WebSocket.OPEN)
+    if (webSocket !== exception && webSocket.readyState === WebSocket.OPEN && ActiveLobbyMapper.get(webSocket) === lobbyID)
       webSocket.send(JSON.stringify(data));
 }
 function closeSocketAuthFailure(socket: WebSocket){

@@ -17,12 +17,13 @@ export class MessageStore {
     switch(message.type){
       case "new_message": 
       case "altered_message": {
-        const { type, ...data} = message;
-        this.updateOrInsert([data]);
+        const newMessage = message.data;
+        this.updateOrInsert([newMessage]);
         break;
       }
       case "deleted_message":
-        this.allMessages = this.allMessages.filter( oldMessage => oldMessage.messageID !== message.messageID );
+        const deletedMessage = message.data;
+        this.allMessages = this.allMessages.filter( oldMessage => oldMessage.messageID !== deletedMessage.messageID );
         this.alertMessageListeners();
         break;
     }

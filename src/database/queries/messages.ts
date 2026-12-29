@@ -36,9 +36,10 @@ export function deleteDBMessage(messageID: number){
   const statement = deleteMessageStatement ??= Database.prepare(`
     DELETE FROM messages 
     WHERE id = ?
+    RETURNING user_id as userID, id as messageID, created_at as unixTimeStamp, message as text;
   `);
   
-  return statement.run(messageID).changes == 1;
+  return statement.get(messageID) as Message;
 }
 export function getDBMessage(userID: number, lobbyID: number, messageID: number){
   const statement = getMessageStatement ??= Database.prepare(`

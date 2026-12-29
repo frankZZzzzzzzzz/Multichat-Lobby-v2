@@ -45,6 +45,6 @@ export type RequestResponse = ClientSendType & ({
   data: null
 })
 export type BroadCastType = 
-{ type: "new_message" } & Message | 
-{ type: "altered_message" } & Message | 
-{ type: "deleted_message" } & Message;
+{ type: "new_message", data: Message } | 
+{ type: "altered_message", data: Message } | 
+{ type: "deleted_message", data: Message };
