@@ -3,7 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "concurrently \"npm:dev:next\" \"npm:dev:webSocket\"",
+    "dev:next": "next dev",
+    "dev:webSocket": "concurrently \"npm:dev:webSocketTypeCheck\"  \"npm:dev:webSocketServer\"",
+    "dev:webSocketServer": "tsx watch --conditions=react-server src/server/websocketserver.ts",
+    "dev:webSocketTypeCheck": "tsc -p tsconfig.server.json --noEmit --watch --preserveWatchOutput",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

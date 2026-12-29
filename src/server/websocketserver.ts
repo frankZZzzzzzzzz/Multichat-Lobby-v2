@@ -146,7 +146,8 @@ function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "
 function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: string, sendMessages: Message[] | null = null){
   writeToSocket(socket, {
     ...data,
-    type: result,
+    type: "request_response",
+    result,
     data: sendMessages
   } as RequestResponse);
 }
@@ -162,4 +163,5 @@ function broadcast(wss: WebSocketServer, data: BroadCastType, exception: WebSock
 }
 function closeSocketAuthFailure(socket: WebSocket){
   socket.close(1008, "Authentication Failure");
+  ActiveLobbyMapper.clear();
 }

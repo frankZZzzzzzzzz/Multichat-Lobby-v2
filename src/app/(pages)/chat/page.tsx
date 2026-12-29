@@ -109,7 +109,7 @@ function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
       messageStore.setActiveLobby(currentLobbyID);
   }, [messageStore, currentLobbyID])
 
-
+  /*
   for (let i = 0; i < 20; i++){
     messages = [...messages, {
       userID: 5,
@@ -118,6 +118,8 @@ function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
       text: "This is a test message\n\ndsdawds"
     }];
   }
+    */
+   
   return(
     <div className={styles.lobby_messages}>
       {messages.map(message => <MessageItem key={message.messageID} message={message}/>)}
