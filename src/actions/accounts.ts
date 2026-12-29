@@ -2,9 +2,9 @@
 import "server-only"
 
 import { createUser } from "@/services/users";
-import { startNewSession } from "@/actions/auth";
 import { getHashedPassword } from "@/database/queries/users";
 import { AccountCreationResult, AccountCreationFailure, AccountCreationSuccess } from "@/types/accounts";
+import { startNewSession } from "@/lib/sessionCookie";
 
 export async function createAccount(email: string, password: string) 
  : Promise<AccountCreationResult>{

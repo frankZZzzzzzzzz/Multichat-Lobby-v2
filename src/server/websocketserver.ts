@@ -24,7 +24,7 @@ wss.on("connection", (socket, request) => {
     return;
   }
 
-  const validate = () => validateSession(cookies, userID);
+  const validate = (userID: number) => validateSession(cookies, userID);
 
   console.log("Client Connected:");
   wss.clients
@@ -41,7 +41,7 @@ wss.on("connection", (socket, request) => {
       return;
 
     //Check if session still valid
-    if (!validate()){
+    if (userID !== data.userID || !validate(data.userID)){
       closeSocketAuthFailure(socket);
       return;
     }
