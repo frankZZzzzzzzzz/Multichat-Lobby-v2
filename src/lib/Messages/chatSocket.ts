@@ -19,6 +19,7 @@ export class ChatSocket {
 
   constructor (userID: number, updateMessageListener: (message: BroadCastType) => void){
     const url = new URL(SERVER_ADDRESS);
+    url.searchParams.set("userID", userID.toString());
 
     this.userID = userID;
     this.socket = new WebSocket(url)
@@ -92,24 +93,21 @@ export class ChatSocket {
       messageID
     } satisfies ClientRequestType)
   }
-  async getNextMessages(messageID: number, amount: number){
+  async getNextMessages(messageID: number){
     return await this.sendAndWaitResponse({
       type: "request_next_messages",
       messageID,
-      messageAmount: amount
     } satisfies ClientRequestType)
   }
-  async getPrevMessages(messageID: number, amount: number){
+  async getPrevMessages(messageID: number){
     return this.sendAndWaitResponse({
       type: "request_prev_messages",
       messageID,
-      messageAmount: amount
     } satisfies ClientRequestType)
   }
-  async getNewestMessage(amount: number){
+  async getRecentMessage(){
     return this.sendAndWaitResponse({
-      type: "request_new_messages",
-      messageAmount: amount
+      type: "request_recent_messages",
     } satisfies ClientRequestType)
   }
 

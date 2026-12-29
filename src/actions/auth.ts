@@ -10,7 +10,7 @@ import { AuthContextType, AuthenticationFailure, AuthenticationSuccess } from "@
 import { getEmail } from "@/database/queries/users";
 
 
-function sessionCookieName(userID: number){
+export function sessionCookieName(userID: number){
   return `session_${userID}`
 }
 function sessionCookieUserID(sessionCookieName: string){

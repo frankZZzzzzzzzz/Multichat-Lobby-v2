@@ -9,24 +9,19 @@ export type ClientRequestType =
 { type: "new_message" } & ClientNewMessageQuery | 
 { type: "request_next_messages" } & ClientRequestNextMessagesQuery |
 { type: "request_prev_messages" } & ClientRequestPrevMessagesQuery | 
-{ type: "request_new_messages" } & ClientRequestNewMessagesQuery | 
+{ type: "request_recent_messages" } | 
 { type: "edit_message" } & ClientEditMessageQuery | 
-{ type: "delete_message"} & ClientDeleteMessageQuery |
-{ type: "set_active_lobby"} & ClientSetActiveLobbyQuery;
+{ type: "delete_message" } & ClientDeleteMessageQuery |
+{ type: "set_active_lobby" } & ClientSetActiveLobbyQuery;
 
 export type ClientNewMessageQuery = {
   text: string,
 }
 export type ClientRequestNextMessagesQuery = {
   messageID: number,
-  messageAmount: number
 }
 export type ClientRequestPrevMessagesQuery = {
   messageID: number,
-  messageAmount: number
-}
-export type ClientRequestNewMessagesQuery = {
-  messageAmount: number
 }
 export type ClientEditMessageQuery = {
   messageID: number,

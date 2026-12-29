@@ -1,0 +1,160 @@
+//Config
+const SERVER_ADDRESS = "ws://localhost:3001";
+
+import "server-only"
+import { BroadCastType, ClientDeleteMessageQuery, ClientEditMessageQuery, ClientNewMessageQuery, ClientRequestNextMessagesQuery, ClientRequestPrevMessagesQuery, ClientSendType, ClientSetActiveLobbyQuery, RequestResponse, ServerSendType } from "@/types/chatSocket";
+import { WebSocketServer, WebSocket } from "ws"
+import { parseCookie, Cookies } from "cookie"
+
+import { sessionCookieName } from "@/actions/auth";
+import { validateSessionToken } from "@/services/sessions";
+import { Message } from "@/types/lobby";
+import { addMessage, deleteMessage, editMessage } from "@/services/messages";
+import { getDBNextMessages, getDBRecentMessages } from "@/database/queries/messages";
+
+const wss = new WebSocketServer({ port: 3001 });
+const ActiveLobbyMapper = new Map<WebSocket, number>();
+
+wss.on("connection", (socket, request) => {
+  const userID = Number(new URL(request.url!, SERVER_ADDRESS).searchParams.get("userID"));
+  const cookies = parseCookie(request.headers.cookie || "");
+
+  if (!validateSession(cookies, userID)){
+    closeSocketAuthFailure(socket);
+    return;
+  }
+
+  const validate = () => validateSession(cookies, userID);
+
+  console.log("Client Connected:");
+  wss.clients
+  console.log(request.headers.origin);
+  console.log(request.headers.cookie);
+
+  socket.on("close", ()=>{
+    console.log("Client Disconnected");
+  })
+  socket.on("message", (data) => {
+    //Check if session still valid
+    if (!validate()){
+      closeSocketAuthFailure(socket);
+      return;
+    }
+    //Checks if active lobby set
+    if (!ActiveLobbyMapper.get(socket)){
+      writeRequestResponse(socket, data.valueOf() as ClientSendType, "failure");
+      return;
+    }
+    handleMessage(socket, data.valueOf() as ClientSendType);
+  })
+});
+
+function handleMessage(socket: WebSocket, data: ClientSendType){
+  switch (data.request.type){
+    case "new_message":             handleNewMessage(socket, data); break;
+    case "request_next_messages":   handleGetNextMessages(socket, data); break;
+    case "request_prev_messages":   handleGetPrevMessages(socket, data); break;
+    case "request_recent_messages": handleGetRecentMessages(socket, data); break;
+    case "edit_message":            handleEditMessage(socket, data); break;
+    case "delete_message":          handleDeleteMessage(socket, data); break;
+    case "set_active_lobby":        handleSetActiveLobby(socket, data); break;
+  }
+}
+function validateSession(cookie: Cookies, userID: number | null){
+  if (!userID)
+    return false;
+
+  const sessionToken = cookie[sessionCookieName(userID)];
+  if (!sessionToken)
+    return false;
+
+  const returnedUserID = validateSessionToken(sessionToken);
+  if (returnedUserID !== userID)
+    return false;
+
+  return true;
+}
+function handleNewMessage(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const returnedMessage = addMessage(lobbyID, data.userID, (data.request as ClientNewMessageQuery).text);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", [returnedMessage]);
+}
+function handleGetNextMessages(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const request = data.request as ClientRequestNextMessagesQuery;
+  const returnedMessage = getDBNextMessages(lobbyID, request.messageID, 20);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", returnedMessage);
+}
+function handleGetPrevMessages(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const request = data.request as ClientRequestPrevMessagesQuery;
+  const returnedMessage = getDBNextMessages(lobbyID, request.messageID, 20);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", returnedMessage);
+}
+function handleGetRecentMessages(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const returnedMessage = getDBRecentMessages(lobbyID, 20);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", returnedMessage);
+}
+function handleEditMessage(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const request = data.request as ClientEditMessageQuery;
+  const returnedMessage = editMessage(lobbyID, data.userID, request.messageID, request.text);
+  if (!returnedMessage){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", [returnedMessage]);
+}
+function handleDeleteMessage(socket: WebSocket, data: ClientSendType){
+  const lobbyID = ActiveLobbyMapper.get(socket)!;
+  const request = data.request as ClientDeleteMessageQuery;
+  const completed = deleteMessage(lobbyID, data.userID, request.messageID);
+  if (!completed){
+    writeRequestResponse(socket, data, "failure")
+    return;
+  }
+  writeRequestResponse(socket, data, "success", []);
+}
+function handleSetActiveLobby(socket: WebSocket, data: ClientSendType){
+  ActiveLobbyMapper.set(socket, (data.request as ClientSetActiveLobbyQuery).lobbyID);
+  writeRequestResponse(socket, data, "success", [])
+}
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success", sendMessages: Message[] | null) : void; 
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "failure", sendMessages?: null) : void; 
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: string, sendMessages: Message[] | null = null){
+  writeToSocket(socket, {
+    ...data,
+    type: result,
+    data: sendMessages
+  } as RequestResponse);
+}
+
+function writeToSocket(socket: WebSocket, data: ServerSendType){
+  if (socket.readyState === WebSocket.OPEN)
+    socket.send(JSON.stringify(data));
+}
+function broadcast(wss: WebSocketServer, data: BroadCastType, exception: WebSocket | null = null){
+  for (const webSocket of wss.clients)
+    if (webSocket !== exception && webSocket.readyState === WebSocket.OPEN)
+      webSocket.send(JSON.stringify(data));
+}
+function closeSocketAuthFailure(socket: WebSocket){
+  socket.close(1008, "Authentication Failure");
+}

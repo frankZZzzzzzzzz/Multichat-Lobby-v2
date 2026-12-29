@@ -80,7 +80,7 @@ export class MessageStore {
   }
   async loadLobbyMessages(){
     const data = await this.request(
-      this.chatSocket!.getNewestMessage(10),
+      this.chatSocket!.getRecentMessage(),
       "Could not Load Messages"
     )
     if (!data)
@@ -123,12 +123,12 @@ export class MessageStore {
 
     this.updateOrInsert(data);
   }
-  async loadPrevMesages(amount: number){
+  async loadPrevMesages(){
     if (this.allMessages.length === 0)
       return this.loadLobbyMessages();
 
     const data = await this.request(
-      this.chatSocket!.getPrevMessages(this.allMessages.at(0)!.messageID, amount),
+      this.chatSocket!.getPrevMessages(this.allMessages.at(0)!.messageID),
       "Unable to Load Previous Messages"
     )
     if (!data)
@@ -136,12 +136,12 @@ export class MessageStore {
 
     this.updateOrInsert(data);
   }
-  async loadNextMesages(amount: number){
+  async loadNextMesages(){
     if (this.allMessages.length === 0)
       return this.loadLobbyMessages();
 
     const data = await this.request(
-      this.chatSocket!.getNextMessages(this.allMessages.at(-1)!.messageID, amount),
+      this.chatSocket!.getNextMessages(this.allMessages.at(-1)!.messageID),
       "Unable to Load Next Messages"
     )
     if (!data)
