@@ -8,14 +8,8 @@ import { verifyCredentials } from '@/services/users';
 import { createSession, destroySession, getSessionUserInfo, validateSessionToken } from '@/services/sessions';
 import { AuthContextType, AuthenticationFailure, AuthenticationSuccess } from "@/types/authentication";
 import { getEmail } from "@/database/queries/users";
+import { sessionCookieNameFromUserID } from "@/lib/sessionCookie";
 
-
-export function sessionCookieName(userID: number){
-  return `session_${userID}`
-}
-function sessionCookieUserID(sessionCookieName: string){
-  return Number(sessionCookieName.slice("session_".length));
-}
 async function setCookie(key: string, token: string, expiresAt: Date | null = null){
   const cookieStore = await cookies();
   const Optionals = {
@@ -34,7 +28,7 @@ async function setCookie(key: string, token: string, expiresAt: Date | null = nu
 }
 export async function startNewSession(userID: number){
   const sessionToken = createSession(userID);
-  await setCookie(sessionCookieName(userID), sessionToken);
+  await setCookie(sessionCookieNameFromUserID(userID), sessionToken);
   return { userID, success: true } as AuthenticationSuccess;
 }
 export async function login(email: string, password: string){

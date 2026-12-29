@@ -6,7 +6,7 @@ import { BroadCastType, ClientDeleteMessageQuery, ClientEditMessageQuery, Client
 import { WebSocketServer, WebSocket } from "ws"
 import { parseCookie, Cookies } from "cookie"
 
-import { sessionCookieName } from "@/actions/auth";
+import { sessionCookieNameFromUserID } from "@/lib/sessionCookie";
 import { validateSessionToken } from "@/services/sessions";
 import { Message } from "@/types/lobby";
 import { addMessage, deleteMessage, editMessage } from "@/services/messages";
@@ -69,7 +69,7 @@ function validateSession(cookie: Cookies, userID: number | null){
   if (!userID)
     return false;
 
-  const sessionToken = cookie[sessionCookieName(userID)];
+  const sessionToken = cookie[sessionCookieNameFromUserID(userID)];
   if (!sessionToken)
     return false;
 

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { Message } from "@/types/lobby";
-import { ChatSocket } from "../lib/Messages/chatSocket";
+import { ChatSocket } from "../lib/chatSocket";
 import { BroadCastType, RequestResponse, ServerSendType } from "@/types/chatSocket";
 
 export class MessageStore {
