@@ -16,7 +16,16 @@
   height: 100%;
 }
 .lobby_list_header{
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-items: center;
+  align-items: center;
+
   margin: 3px;
+}
+.lobby_list_add_button{
+  min-width: 0px;
+  aspect-ratio: 1 1;
 }
 .lobby_list_item{
   border: 1px solid black;
@@ -47,7 +56,12 @@
 }
 .lobby_messages{
   flex: 1;
-  overflow-y: scroll;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+.lobby_messages > :first-child {
+  margin-top: auto; /* puts the free space above */
 }
 .message_item{
   display: grid;

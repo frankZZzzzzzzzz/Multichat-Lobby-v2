@@ -3,36 +3,24 @@ import "server-only"
 import { Statement } from "better-sqlite3";
 import Database from "../db"
 
-let insertLobbyStatement: Statement<[], { id: number }> | undefined;
+let insertLobbyStatement: Statement<[],number> | undefined;
 let deleteLobbyStatement: Statement | undefined;
 let insertLobbyMemberStatement: Statement | undefined;
 let deleteLobbyMemberStatement: Statement | undefined;
 let getMemberRoleStatement: Statement<[number, number], { role: string }> | undefined;
 let updateMemberRoleStatement: Statement | undefined;
+let getLobbyListStatement: Statement | undefined;
 
-export function createNewLobby(userID: number){
-  const createLobby = Database.transaction((user_id: number) => {
-    const statement1 = insertLobbyStatement ??= Database.prepare(`
-      INSERT INTO lobbies DEFAULT VALUES
-      RETURNING id;
-    `);
-    const newLobbyID = statement1.get()
+export function insertNewLobby(){
+  const statement = insertLobbyStatement ??= Database.prepare<[], number>(`
+    INSERT INTO lobbies DEFAULT VALUES
+    RETURNING id;
+  `).pluck();
 
-    if (!newLobbyID)
-      return (null);
-
-    const statement2 = insertLobbyMemberStatement ??= Database.prepare(`
-      INSERT INTO lobby_members (lobby_id, user_id, role)
-      VALUES (?, ?, ?);
-    `);
-
-    statement2.run(newLobbyID.id, user_id, "owner");
-    return (newLobbyID);
-  });
-
-  return (createLobby(userID));
+  const newLobbyID = statement.get()
+  return (newLobbyID)
 }
-export function deleteLobby(lobbyID: number){
+export function deleteLobby(){
   const statement = deleteLobbyStatement ??= Database.prepare(`
     DELETE FROM lobbies
     WHERE id = lobbyID;
@@ -78,4 +66,12 @@ export function updateMemberRole(lobbyID: number, userID: number, newRole: strin
   `);
 
   statement.run(newRole, lobbyID, userID);
+}
+export function selectLobbyList(userID: number){
+  const statement = getLobbyListStatement ??= Database.prepare(`
+    SELECT lobby_id as lobbyID FROM lobby_members
+    WHERE user_id = ?
+    ORDER BY lobby_id DESC;
+  `).pluck();
+  return statement.all(userID) as number[];
 }

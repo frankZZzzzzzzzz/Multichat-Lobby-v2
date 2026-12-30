@@ -53,9 +53,11 @@ export class MessageStore {
   }
   private request = async (send: Promise<ServerSendType>, errorText: string) =>{
     try{
+      console.log(this.allMessages.length)
       const response = await send as RequestResponse;
       if (response.result === "success") 
         return response.data;
+      console.log(this.allMessages.length)
     } catch(e){
     }
     this.setError(errorText);

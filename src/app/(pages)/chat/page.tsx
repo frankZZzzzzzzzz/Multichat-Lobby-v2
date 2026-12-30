@@ -1,12 +1,13 @@
 "use client"
 import { Dispatch, memo, MouseEventHandler, SetStateAction, useContext, createContext, useEffect, useMemo, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AuthContext } from "@/components/Providers/AuthProvider";
 
 import styles from "./page.module.css"
 import { Message } from "@/types/lobby";
 import { MessageStore, useErrors, useMessages } from "@/hooks/Messages";
+import { createNewLobbyAction, getLobbyList } from "@/actions/lobbies";
 
 const MessageStoreContext = createContext<MessageStore | null>(null);
 
@@ -14,6 +15,7 @@ export default function ChatPage(){
   const { userID } = useContext(AuthContext)!;
 
   const messageStore = useMemo(() => new MessageStore(), [userID]);
+  console.log(messageStore.getLobbyMessages())
 
   useEffect(() => {
     if (!userID)
@@ -36,20 +38,41 @@ export default function ChatPage(){
 
 function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<number | null>> }){
   const userID = useContext(AuthContext)!.userID!;
+  const queryClient = useQueryClient();
 
-  const { data: allLobbyIDs, isLoading, error } = useQuery<number[]>({
-    queryKey: ["user", userID],
+  const { data: lobbyList = [], isLoading, error } = useQuery<number[]>({
+    queryKey: ["lobbies", userID],
     queryFn: () => {
-      return ([]);
+      if (userID)
+        return getLobbyList(userID)
+      else
+        return [];
     },
     refetchOnMount: "always"
   })
+
+  async function handleCreateLobbyButton(){
+    try{
+      const newLobbyID = await createNewLobbyAction(userID);
+      if (!newLobbyID){
+        alert("Unable to create new Lobby")
+        return;
+      }
+      await queryClient.invalidateQueries({ queryKey: ["lobbies", userID]})
+    } catch (e){
+      alert("Unable to create new Lobby")
+    }
+  }
   
   return (
     <div className={styles.lobby_list}>
-      <h1 className={styles.lobby_list_header}>
-        Lobbies:
-      </h1>
+      <div className={styles.lobby_list_header}>
+        <h1>Lobbies:</h1>
+        <button 
+          className={styles.lobby_list_add_button}
+          onClick={handleCreateLobbyButton}
+          >+</button>
+      </div>
       {
         isLoading ?
         "Loading..." 
@@ -57,10 +80,10 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
         error ?
         "Unexpected Error Occurred"
         :
-        allLobbyIDs!.length === 0 ?
+        lobbyList!.length === 0 ?
         "No Current Lobbies" 
         :
-        allLobbyIDs!.map( (lobbyID) => {
+        lobbyList!.map( (lobbyID) => {
           return <LobbyItem 
             key={lobbyID} 
             lobbyID={lobbyID} 
@@ -104,28 +127,26 @@ function LobbyHeader( { onClick } : { onClick: () => void }){
 }
 function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
   const messageStore = useContext(MessageStoreContext)!;
-  let messages = useMessages(messageStore);
+  const messages = useMessages(messageStore);
 
   useEffect(() => {
     if (currentLobbyID !== null)
       messageStore.setActiveLobby(currentLobbyID);
   }, [messageStore, currentLobbyID])
 
-  /*
-  for (let i = 0; i < 20; i++){
-    messages = [...messages, {
-      userID: 5,
-      messageID: 10+i,
-      unixTimeStamp: 1023242,
-      text: "This is a test message\n\ndsdawds"
-    }];
-  }
-    */
-
   return(
     <div className={styles.lobby_messages}>
+      {currentLobbyID && <PrevMessageButton />}
       {messages.map(message => <MessageItem key={message.messageID} message={message}/>)}
     </div>
+  )
+}
+function PrevMessageButton(){
+  const messageStore = useContext(MessageStoreContext);
+  return (
+    <button onClick={()=>messageStore!.loadPrevMesages()}>
+      getPrev
+    </button>
   )
 }
 const MessageItem = memo(function MessageItem( { message } : {message: Message}){
@@ -140,11 +161,13 @@ const MessageItem = memo(function MessageItem( { message } : {message: Message})
   )
 })
 function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
+  const messageStore = useContext(MessageStoreContext);
+  const textAreaRef = useRef<HTMLTextAreaElement>(null);
+
   const placeholder = currentLobbyID ? 
     "Type Here and press Enter to Send Message" : 
     "No Lobby Selected";
 
-  const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   function handleChange(e: React.ChangeEvent<HTMLTextAreaElement>){
     const textarea = e.target;
@@ -152,12 +175,26 @@ function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
     textarea.style.height = "auto";
     textarea.style.height = `${textarea.scrollHeight}px`;
   }
+
+  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>){
+    if (e.key != "Enter" || e.shiftKey || e.nativeEvent.isComposing)
+      return;
+    e.preventDefault();
+
+    const text = e.currentTarget.value.trim();
+    if (!text || currentLobbyID === null) 
+      return;
+    messageStore!.addMessage(text);
+    e.currentTarget.value = "";
+    e.currentTarget.style.height = "auto";
+  }
   return(
     <div className={styles.input_container}>
       <textarea
         ref={textAreaRef}
         onChange={handleChange}
-        disabled={false}
+        onKeyDown={handleKeyDown}
+        disabled={!currentLobbyID}
         className={styles.lobby_input}
         placeholder={placeholder}
       />

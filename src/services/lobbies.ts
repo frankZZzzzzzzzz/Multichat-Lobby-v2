@@ -1,4 +1,5 @@
-import { deleteLobbyMember, getMemberRole, updateMemberRole } from "@/database/queries/lobbies"
+import { createTransaction } from "@/database/helpful";
+import { deleteLobbyMember, getMemberRole, insertLobbyMember, insertNewLobby, updateMemberRole } from "@/database/queries/lobbies"
 
 function removeLobbyMember(actorID: number, targetID: number, lobbyID: number){
   if (actorID === targetID)
@@ -25,4 +26,18 @@ function transferLobbyOwnership(actorID: number, targetID: number, lobbyID: numb
 
   updateMemberRole(lobbyID, targetID, "owner");
   updateMemberRole(lobbyID, actorID, newActorRole);
+}
+export function createNewLobby(userID: number){
+  const createLobby = createTransaction((user_id: number) => {
+    const newLobbyID = insertNewLobby();
+
+    if (!newLobbyID)
+      return null;
+
+    insertLobbyMember(newLobbyID, userID, "owner");
+
+    return (newLobbyID);
+  })
+  
+  return (createLobby(userID));
 }
