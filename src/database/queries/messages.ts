@@ -19,7 +19,6 @@ export function insertDBMessage(lobbyID: number, userID: number, message: string
     VALUES (?, ?, ?)
     RETURNING user_id as userID, id as messageID, created_at as unixTimeStamp, message as text;
   `);
-  console.log(`New Message (lobbyID:${lobbyID}, userID:${userID}): ${message}`)
   return statement.get(lobbyID, userID, message) as Message;
 }
 export function updateDBMessage(messageID: number, updatedMessage: string){

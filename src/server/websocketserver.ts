@@ -27,13 +27,7 @@ wss.on("connection", (socket, request) => {
 
   const validate = (userID: number) => validateSession(cookies, userID);
 
-  console.log("Client Connected:");
-  wss.clients
-  console.log(request.headers.origin);
-  console.log(request.headers.cookie);
-
   socket.on("close", ()=>{
-    console.log("Client Disconnected");
     ActiveLobbyMapper.delete(socket);
   })
   socket.on("message", (raw) => {

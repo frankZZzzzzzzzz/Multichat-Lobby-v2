@@ -15,7 +15,6 @@ export default function ChatPage(){
   const { userID } = useContext(AuthContext)!;
 
   const messageStore = useMemo(() => new MessageStore(), [userID]);
-  console.log(messageStore.getLobbyMessages())
 
   useEffect(() => {
     if (!userID)
