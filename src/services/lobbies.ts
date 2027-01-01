@@ -2,20 +2,23 @@ import type { UserID, LobbyID } from "../types/brand";
 import { createTransaction } from "@/database/helpful";
 import { deleteLobbyMember, getMemberRole, insertLobbyMember, insertNewLobby, selectMembersList, updateMemberRole, updateLobbyName } from "@/database/queries/lobbies"
 
-function removeLobbyMember(actorID: UserID, targetID: UserID, lobbyID: LobbyID){
-  if (actorID === targetID)
-    throw new Error("Use leave lobby")
+export function removeLobbyMember(actorID: UserID, targetID: UserID, lobbyID: LobbyID){
+  const remove = createTransaction(() => {
+    if (actorID === targetID)
+      throw new Error("Use leave lobby");
 
-  const actorRole = getMemberRole(lobbyID, actorID);
-  const targetRole = getMemberRole(lobbyID, targetID);
+    if (getMemberRole(lobbyID, actorID) !== "owner")
+      throw new Error("Only the lobby owner can kick members");
 
-  if (!actorRole || !targetRole)
-    throw new Error("Cannot Perform Action");
+    if (!getMemberRole(lobbyID, targetID))
+      throw new Error("Member not found");
 
-  //TODO: must check if actor Role is higher than target
+    return deleteLobbyMember(lobbyID, targetID);
+  });
 
-  deleteLobbyMember(lobbyID, targetID);
+  return remove();
 }
+
 function leaveLobby(){
 
 }
@@ -60,6 +63,7 @@ export function addMember(lobbyID: LobbyID, userID: UserID, inviteeID: UserID){
 
   return insertLobbyMember(lobbyID, inviteeID);
 }
+
 export function renameLobby(lobbyID: LobbyID, userID: UserID, name: string){
   if (typeof name !== "string")
     throw new Error("Invalid lobby name");

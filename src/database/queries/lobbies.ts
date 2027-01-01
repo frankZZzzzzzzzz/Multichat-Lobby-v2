@@ -48,7 +48,7 @@ export function deleteLobbyMember(lobbyID: LobbyID, userID: UserID){
       user_id = ?;
   `);
 
-  statement.run(lobbyID, userID);
+  return statement.run(lobbyID, userID).changes === 1;
 }
 export function getMemberRole(lobbyID: LobbyID, userID: UserID){
   const statement = getMemberRoleStatement ??= Database.prepare(`

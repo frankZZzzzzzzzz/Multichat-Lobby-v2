@@ -16,14 +16,13 @@ export async function createAccount(email: string, password: string)
       error: "Cannot Create Account"
     } as AccountCreationFailure;
 
-  const result = await createUser(email, password);
-  if (!result)
+  const userID = await createUser(email, password);
+  if (!userID)
     return{
       success: false,
       error: "Cannot Create Account"
     } as AccountCreationFailure;
 
-  const userID = result;
   await startNewSession(userID);
   return {
     success: true,
