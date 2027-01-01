@@ -4,7 +4,7 @@ import Providers from "../components/InitializationProviders"
 import NavBar from "../components/NavBar/NavBar"
 
 import styles from "./page.module.css"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import "./global.css"
 
 export const metadata: Metadata = {
   title: "Create Next App",

@@ -1,5 +1,5 @@
 import { createTransaction } from "@/database/helpful";
-import { deleteLobbyMember, getMemberRole, insertLobbyMember, insertNewLobby, updateMemberRole } from "@/database/queries/lobbies"
+import { deleteLobbyMember, getMemberRole, insertLobbyMember, insertNewLobby, selectMembersList, updateMemberRole } from "@/database/queries/lobbies"
 
 function removeLobbyMember(actorID: number, targetID: number, lobbyID: number){
   if (actorID === targetID)
@@ -40,4 +40,22 @@ export function createNewLobby(userID: number){
   })
   
   return (createLobby(userID));
+}
+export function getMemberList(lobbyID: number, userID: number){
+  const getList = createTransaction((lobbyID: number, userID: number) => {
+    if (!getMemberRole(lobbyID, userID))
+      throw new Error("Cannot get list");
+
+    return selectMembersList(lobbyID);
+  })
+  return getList(lobbyID, userID);
+}
+export function addMember(lobbyID: number, userID: number, inviteeID: number){
+  if (!getMemberRole(lobbyID, userID))
+    throw new Error("Cannot Add");
+
+  if (getMemberRole(lobbyID, inviteeID) !== null)
+    throw new Error("User already in Lobby");
+
+  return insertLobbyMember(lobbyID, inviteeID);
 }

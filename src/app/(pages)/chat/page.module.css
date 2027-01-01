@@ -63,6 +63,22 @@
 .lobby_messages > :first-child {
   margin-top: auto; /* puts the free space above */
 }
+.message_button{
+  border: none;
+  border-radius: 3px;
+  box-shadow: 0px 0px 4px 1px rgba(0, 0, 0, .7),
+              inset 0px 0px 2px 1px rgba(0, 0, 0, .3);
+  background-color: transparent;
+
+  align-self: center;
+  width: fit-content;
+}
+.message_button:hover{
+  background-color: rgba(0, 0, 0, .05);
+}
+.message_button:active{
+  background-color: rgba(0, 0, 0, .1);
+}
 .message_item{
   display: grid;
   grid-template-columns: auto 1fr;
@@ -98,4 +114,25 @@
 }
 .lobby_settings{
   border-left: 1px solid black;
+}
+.member_list{
+  padding: 10px;
+
+  display: grid;
+  grid-template-columns: auto;
+  white-space: break-spaces;
+}
+.member_options{
+  padding: 5px;
+  font-size: .75rem;
+}
+.member_options p{
+  margin: 0;
+} 
+.member_item{
+  display: flex;
+  flex-direction: row;
+}
+.invite_user_modal{
+  border-radius: 20px;
 }

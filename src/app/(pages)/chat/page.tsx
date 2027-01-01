@@ -5,9 +5,9 @@ import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "@/components/Providers/AuthProvider";
 
 import styles from "./page.module.css"
-import { Message } from "@/types/lobby";
+import { Member, Message } from "@/types/lobby";
 import { MessageStore, useErrors, useMessages } from "@/hooks/Messages";
-import { createNewLobbyAction, getLobbyList } from "@/actions/lobbies";
+import { addMemberAction, createNewLobbyAction, getLobbyList, getMemberListAction } from "@/actions/lobbies";
 
 const MessageStoreContext = createContext<MessageStore | null>(null);
 
@@ -57,7 +57,7 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
         alert("Unable to create new Lobby")
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: ["lobbies", userID]})
+      await queryClient.invalidateQueries({ queryKey: ["lobbies", userID] })
     } catch (e){
       alert("Unable to create new Lobby")
     }
@@ -93,7 +93,7 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
     </div>
   );
 }
-function LobbyItem ( { lobbyID , onClick} : { lobbyID : number, onClick: MouseEventHandler<HTMLButtonElement>}){
+function LobbyItem ( { lobbyID , onClick } : { lobbyID : number, onClick: MouseEventHandler<HTMLButtonElement>}){
   return (
     <button className={styles.lobby_list_item} onClick={onClick}>
       {lobbyID}
@@ -143,7 +143,10 @@ function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
 function PrevMessageButton(){
   const messageStore = useContext(MessageStoreContext);
   return (
-    <button onClick={()=>messageStore!.loadPrevMesages()}>
+    <button 
+      className={styles.message_button}
+      onClick={()=>messageStore!.loadPrevMesages()}
+    >
       getPrev
     </button>
   )
@@ -205,8 +208,128 @@ function LobbySettings( { currentLobbyID } : { currentLobbyID : number | null })
   <div className={styles.lobby_settings}>
     { !currentLobbyID ?
       "No Lobby Selected" :
-      "No Available Settings So far"
+      <LobbyMembers currentLobbyID={currentLobbyID}/>
     }
   </div>
+  )
+}
+function LobbyMembers( { currentLobbyID } : { currentLobbyID: number } ){
+  const userID = useContext(AuthContext)!.userID!;
+  const queryClient = useQueryClient();
+
+  const { data: memberList = [], isLoading, error } = useQuery<Member[]>({
+    queryKey: ["members", currentLobbyID],
+    queryFn: () => {
+      if (currentLobbyID && userID)
+        return getMemberListAction(currentLobbyID, userID)
+      else
+        return [] as Member[];
+    },
+    refetchOnMount: "always",
+  })
+  useEffect(()=>{
+    return ()=>{
+      queryClient.invalidateQueries({ 
+        queryKey: ["lobbies", currentLobbyID],
+        refetchType: "all"
+      })
+    }
+  }, [currentLobbyID])
+
+  if (isLoading)
+    return <h3>Loading...</h3>
+  if (error)
+    return <h3>${error.message}</h3>
+  
+  return (
+    <div className={styles.member_list}>
+      <div style={{
+        display: "grid",
+        gridTemplateColumns: "auto auto"
+      }}>
+        <h3>Lobby Members</h3>
+        <InviteUserModal currentLobbyID={currentLobbyID}/> 
+        {//<button className={styles.member_options}>⋮Invite</button>
+        }
+      </div>
+      {
+        memberList.map((value)=>{
+          return (
+          <div 
+            className={styles.member_item}
+            key={value.userID}
+            >
+            <div>
+              {`${value.role}: `}
+            </div>
+            <div>
+              {value.userID}
+            </div>
+          </div>
+          )
+        })
+      }
+    </div>
+  )
+}
+function InviteUserModal( { currentLobbyID } : { currentLobbyID : number}){
+  const userID = useContext(AuthContext)!.userID;
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const queryClient = useQueryClient();
+  
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const inviteeID = Number(formData.get("userID"))
+    addMemberAction(currentLobbyID, userID!, inviteeID)
+      .then((message)=>{
+        queryClient.invalidateQueries({ 
+          queryKey: ["members", currentLobbyID],
+          refetchType: "all"
+        })
+        alert(message)
+        form.reset()
+        dialogRef.current?.close();
+      })
+      .catch((error)=>alert(error))
+  }
+  return(
+    <>
+      <button
+        onClick={() => dialogRef.current?.showModal()}>
+        Invite
+      </button>
+      <dialog 
+        className={styles.invite_user_modal}
+        ref={dialogRef}>
+        <form
+          onSubmit={handleSubmit}>
+          <label htmlFor="userIDInput">Add User</label>
+          <input 
+            name="userID"
+            style={{display: "block"}}
+            id="userIDInput" 
+            placeholder="Invitee ID" />
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "auto auto"
+            }}>
+            <button 
+              style={{marginRight: "auto"}} 
+              onClick={() => dialogRef.current?.close()}>
+              Close
+            </button>
+            <button
+              style={{marginLeft: "auto"}} 
+              type="submit">
+              Add
+            </button>
+          </div>
+        </form>
+      </dialog>
+    </>
   )
 }

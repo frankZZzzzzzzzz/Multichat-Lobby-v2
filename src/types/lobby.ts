@@ -4,3 +4,7 @@ export type Message = {
   unixTimeStamp: number,
   text: string
 }
+export type Member = {
+  userID: number,
+  role: string
+}
