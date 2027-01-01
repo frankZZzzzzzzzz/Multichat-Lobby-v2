@@ -1,16 +1,16 @@
 :root {
   color-scheme: light;
-  --canvas: #f5f6f8;
+  --canvas: #f4f5f6;
   --surface: #ffffff;
-  --surface-soft: #f0f2f6;
-  --ink: #192234;
-  --muted: #596579;
-  --line: #dfe4ec;
-  --accent: #4f46e5;
-  --accent-hover: #4338ca;
-  --accent-soft: #eeedff;
-  --radius: 12px;
-  --shadow: 0 8px 28px rgba(25, 34, 52, .08);
+  --surface-soft: #e9ecef;
+  --ink: #20262e;
+  --muted: #535e6c;
+  --line: #d2d7dd;
+  --accent: #365c85;
+  --accent-hover: #294c73;
+  --accent-soft: #e6edf5;
+  --radius: 3px;
+  --shadow: 0 4px 12px rgba(25, 34, 52, .12);
   --button-color: transparent;
   --button-hover-color: var(--surface-soft);
   --button-active-color: var(--accent-soft);
@@ -32,7 +32,7 @@ a:hover { text-decoration: underline; }
 button, input, textarea, select { font: inherit; }
 button {
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 3px;
   background: var(--surface);
   color: var(--ink);
   padding: .5rem .85rem;
@@ -46,15 +46,15 @@ input, textarea, select {
   color: var(--ink);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: 3px;
   padding: .65rem .8rem;
 }
 input::placeholder, textarea::placeholder { color: #697589; }
 :where(a, button, input, textarea, select):focus-visible {
-  outline: 3px solid #818cf8;
+  outline: 2px solid #365c85;
   outline-offset: 2px;
 }
-::selection { background: #dddafe; color: var(--ink); }
+::selection { background: #d7e4f2; color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }

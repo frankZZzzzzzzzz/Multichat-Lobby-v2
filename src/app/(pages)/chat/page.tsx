@@ -8,10 +8,11 @@ import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AuthContext } from "@/components/Providers/AuthProvider";
 
+import OptionsMenu from "@/components/OptionsMenu/OptionsMenu";
 import styles from "./page.module.css"
-import { Member, Message } from "@/types/lobby";
+import type { LobbySummary, Member, Message } from "@/types/lobby";
 import { MessageStore, useErrors, useMessages } from "@/hooks/Messages";
-import { addMemberAction, createNewLobbyAction, getLobbyList, getMemberListAction } from "@/actions/lobbies";
+import { addMemberAction, createNewLobbyAction, getLobbyList, getMemberListAction, renameLobbyAction, kickLobbyMemberAction } from "@/actions/lobbies";
 
 const MessageStoreContext = createContext<MessageStore | null>(null);
 
@@ -27,23 +28,23 @@ export default function ChatPage(){
     return () => messageStore.closeConnection();
   }, [messageStore, userID]);
 
-  const [currentLobbyID, setCurrentLobbyID] = useState<LobbyID | null>(null);
+  const [currentLobby, setCurrentLobby] = useState<LobbySummary | null>(null);
   //const 
   return(
   <MessageStoreContext.Provider value={messageStore}>
     <div className={styles.page}>
-      <LobbyList setCurrentLobbyID={setCurrentLobbyID}/>
-      <LobbySection currentLobbyID={currentLobbyID} />
+      <LobbyList setCurrentLobby={setCurrentLobby}/>
+      <LobbySection currentLobby={currentLobby} />
     </div>
   </MessageStoreContext.Provider>
   );
 }
 
-function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<LobbyID | null>> }){
+function LobbyList( { setCurrentLobby } : { setCurrentLobby: Dispatch<SetStateAction<LobbySummary | null>> }){
   const userID = useContext(AuthContext)!.userID!;
   const queryClient = useQueryClient();
 
-  const { data: lobbyList = [], isLoading, error } = useQuery<LobbyID[]>({
+  const { data: lobbyList = [], isLoading, error } = useQuery<LobbySummary[]>({
     queryKey: ["lobbies", userID],
     queryFn: () => {
       if (userID)
@@ -53,6 +54,18 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
     },
     refetchOnMount: "always"
   })
+
+  async function handleRename(lobbyID: LobbyID, name: string){
+    const updated = await renameLobbyAction(lobbyID, userID, name);
+    if (!updated)
+      throw new Error("Unable to rename lobby");
+
+    queryClient.setQueryData<LobbySummary[]>(["lobbies", userID], list =>
+      list?.map(lobby => lobby.lobbyID === lobbyID ? updated : lobby)
+    );
+
+    setCurrentLobby(lobby => lobby?.lobbyID === lobbyID ? updated : lobby);
+  }
 
   async function handleCreateLobbyButton(){
     try{
@@ -86,25 +99,77 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
         lobbyList!.length === 0 ?
         "No Current Lobbies" 
         :
-        lobbyList!.map( (lobbyID) => {
+        lobbyList.map( (lobby) => {
           return <LobbyItem 
-            key={lobbyID} 
-            lobbyID={lobbyID} 
-            onClick={()=>setCurrentLobbyID(lobbyID)}
+            key={lobby.lobbyID}
+            lobby={lobby}
+            onRename={name => handleRename(lobby.lobbyID, name)}
+            onClick={()=>setCurrentLobby(lobby)}
           />
         })
       }
     </div>
   );
 }
-function LobbyItem ( { lobbyID , onClick } : { lobbyID : LobbyID, onClick: MouseEventHandler<HTMLButtonElement>}){
+function LobbyItem ( { lobby, onClick, onRename } : { lobby: LobbySummary, onClick: MouseEventHandler<HTMLButtonElement>, onRename: (name: string) => Promise<void> }){
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [name, setName] = useState("");
+  const [renameError, setRenameError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  function openRename(){
+    setName(lobby.name ?? "");
+    setRenameError("");
+    dialog.current?.showModal();
+  }
+
+  async function submitRename(event: React.FormEvent<HTMLFormElement>){
+    event.preventDefault();
+    if (!name.trim() || saving)
+      return;
+
+    setSaving(true);
+    setRenameError("");
+
+    try {
+      await onRename(name.trim());
+      dialog.current?.close();
+    } catch {
+      setRenameError("Unable to rename lobby.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
-    <button className={styles.lobby_list_item} onClick={onClick}>
-      {lobbyID}
-    </button>
+    <div className={styles.lobby_row}>
+      <button className={styles.lobby_list_item} onClick={onClick}>
+        <span className={styles.lobby_name}>{lobby.name || "Unnamed lobby"}</span>
+        <small className={styles.lobby_id}>(#{lobby.lobbyID})</small>
+      </button>
+      <OptionsMenu
+        options={[{ label: "Rename", onSelect: openRename }]}
+        label="Lobby options"
+        className={styles.row_options}
+      />
+      <dialog ref={dialog} className={styles.rename_dialog} aria-label="Rename lobby">
+        <form onSubmit={submitRename}>
+          <h2>Rename lobby</h2>
+          <label>Lobby name
+            <input autoFocus value={name} onChange={event => setName(event.target.value)} maxLength={64} required />
+          </label>
+          {renameError && <p role="alert">{renameError}</p>}
+          <div className={styles.dialog_actions}>
+            <button type="button" onClick={() => dialog.current?.close()} disabled={saving}>Cancel</button>
+            <button type="submit" disabled={saving || !name.trim()}>Save</button>
+          </div>
+        </form>
+      </dialog>
+    </div>
   );
 }
-function LobbySection( { currentLobbyID } : { currentLobbyID: LobbyID | null}){
+function LobbySection( { currentLobby } : { currentLobby: LobbySummary | null }){
+  const currentLobbyID = currentLobby?.lobbyID ?? null;
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   return (
     <div className={styles.lobby_section}>
@@ -220,6 +285,23 @@ function LobbySettings( { currentLobbyID } : { currentLobbyID : LobbyID | null }
 function LobbyMembers( { currentLobbyID } : { currentLobbyID: LobbyID } ){
   const userID = useContext(AuthContext)!.userID!;
   const queryClient = useQueryClient();
+  const [kickError, setKickError] = useState("");
+
+  async function handleKick(targetID: UserID){
+    setKickError("");
+
+    try {
+      const removed = await kickLobbyMemberAction(currentLobbyID, userID, targetID);
+      if (!removed)
+        throw new Error("Member was not removed");
+
+      queryClient.setQueryData<Member[]>(["members", currentLobbyID], list =>
+        list?.filter(member => member.userID !== targetID)
+      );
+    } catch {
+      setKickError("Unable to kick member.");
+    }
+  }
 
   const { data: memberList = [], isLoading, error } = useQuery<Member[]>({
     queryKey: ["members", currentLobbyID],
@@ -247,6 +329,7 @@ function LobbyMembers( { currentLobbyID } : { currentLobbyID: LobbyID } ){
   
   return (
     <div className={styles.member_list}>
+      {kickError && <p role="alert">{kickError}</p>}
       <div style={{
         display: "grid",
         gridTemplateColumns: "auto auto"
@@ -269,6 +352,11 @@ function LobbyMembers( { currentLobbyID } : { currentLobbyID: LobbyID } ){
             <div>
               {value.userID}
             </div>
+            <OptionsMenu
+              options={[{ label: "Kick", onSelect: () => { void handleKick(value.userID); } }]}
+              label="Member options"
+              className={styles.row_options}
+            />
           </div>
           )
         })

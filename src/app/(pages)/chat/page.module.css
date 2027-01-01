@@ -45,7 +45,7 @@
   background: transparent;
   padding: .65rem .8rem;
 }
-.lobby_list_item:focus { background: var(--accent-soft); color: var(--accent); }
+.lobby_list_item:focus { background: var(--accent-soft); color: var(--accent); border-color: var(--line); }
 .lobby_section { display: flex; flex: 1; min-width: 0; min-height: 0; }
 .lobby_interactive { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
 .lobby_header {
@@ -70,7 +70,7 @@
 .message_button {
   align-self: center;
   width: fit-content;
-  border-radius: 999px;
+  border-radius: 3px;
   padding: .35rem .9rem;
   font-size: .8rem;
   color: var(--muted);
@@ -81,9 +81,9 @@
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  border-radius: 3px;
+  background: var(--surface-soft);
+  color: var(--muted);
   font-size: .65rem;
   font-weight: 700;
 }
@@ -99,7 +99,7 @@
   max-height: 25vh;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  border-radius: 14px;
+  border-radius: 3px;
   background: var(--canvas);
 }
 .lobby_input:disabled { opacity: .65; }
@@ -117,10 +117,10 @@
 .member_list h3 { font-size: 1rem; color: var(--ink); }
 .member_options { padding: .35rem; font-size: .8rem; }
 .member_options p { margin: 0; }
-.member_item { display: flex; gap: .4rem; padding: .55rem .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.member_item { display: flex; gap: .4rem; padding: .55rem .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: 3px; }
 .invite_user_modal {
   border: 1px solid var(--line);
-  border-radius: 18px;
+  border-radius: 3px;
   padding: 1.5rem;
   background: var(--surface);
   color: var(--ink);
@@ -143,5 +143,35 @@
     box-shadow: var(--shadow);
     z-index: 2;
   }
-  .message_icon { width: 28px; height: 28px; border-radius: 8px; }
+  .message_icon { width: 28px; height: 28px; border-radius: 3px; }
 }
+
+.lobby_list_item { display: flex; align-items: baseline; gap: .4rem; min-width: 0; }
+.lobby_name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lobby_id { color: var(--muted); font-size: .75rem; font-weight: 400; flex-shrink: 0; }
+
+.lobby_row { display: flex; align-items: center; gap: .2rem; min-width: 0; }
+.lobby_row .lobby_list_item { flex: 1; }
+.member_item { align-items: center; }
+.member_item .row_options { margin-left: auto; }
+.row_options { display: flex; opacity: 0; }
+.lobby_row:hover .row_options, .lobby_row:focus-within .row_options,
+.member_item:hover .row_options, .member_item:focus-within .row_options,
+.row_options[data-open="true"] { opacity: 1; }
+@media (hover: none) { .row_options { opacity: 1; } }
+
+.rename_dialog {
+  width: min(360px, calc(100vw - 2rem));
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 1.25rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+}
+.rename_dialog::backdrop { background: rgba(25, 34, 52, .35); }
+.rename_dialog form, .rename_dialog label { display: grid; gap: .65rem; }
+.rename_dialog form { gap: 1rem; }
+.rename_dialog h2 { font-size: 1.2rem; }
+.rename_dialog [role="alert"], .member_list [role="alert"] { color: #b42318; font-size: .85rem; }
+.dialog_actions { display: flex; justify-content: flex-end; gap: .5rem; }

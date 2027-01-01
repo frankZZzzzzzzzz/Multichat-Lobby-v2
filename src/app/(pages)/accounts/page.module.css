@@ -15,9 +15,8 @@
   flex-direction: column;
   gap: 1.25rem;
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 3px;
   background: var(--surface);
-  box-shadow: var(--shadow);
 }
 .account_change_card h1 { font-size: 1.9rem; }
 .account_change_card h2 { font-size: 1rem; color: #b42318; }

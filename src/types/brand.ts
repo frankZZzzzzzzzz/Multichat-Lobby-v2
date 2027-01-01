@@ -17,3 +17,5 @@ export type Email = Brand<string, "Email">;
 export type MemberRole = Brand<string, "MemberRole">;
 export type MessageText = Brand<string, "MessageText">;
 export type PasswordHash = Brand<string, "PasswordHash">;
+
+export type LobbyName = Brand<string, "LobbyName">;
