@@ -52,11 +52,11 @@ export class MessageStore {
     )
     this.alertMessageListeners();
   }
-  private request = async (send: Promise<ServerSendType>, errorText: string) =>{
+  private request = async <R extends RequestResponse>(send: Promise<R>, errorText: string): Promise<Extract<R, { result: "success" }> | undefined> =>{
     try{
-      const response = await send as RequestResponse;
+      const response = await send;
       if (response.result === "success") 
-        return response.data;
+        return response as Extract<R, { result: "success" }>;
     } catch(e){ }
     this.setError(errorText);
   }
@@ -88,7 +88,7 @@ export class MessageStore {
       return;
 
     this.setError("");
-    this.allMessages = data;
+    this.allMessages = data.data;
     this.allMessages.sort((a, b) => a.unixTimeStamp - b.unixTimeStamp);
     this.alertMessageListeners();
   }
@@ -101,7 +101,7 @@ export class MessageStore {
     if (!data)
       return;
 
-    this.updateOrInsert(data);
+    this.updateOrInsert([data.data]);
   }
   async deleteMessage(messageID: MessageID){
     const data = await this.request(
@@ -122,7 +122,7 @@ export class MessageStore {
     if (!data)
       return;
 
-    this.updateOrInsert(data);
+    this.updateOrInsert([data.data]);
   }
   async loadPrevMesages(){
     if (this.allMessages.length === 0)
@@ -135,7 +135,7 @@ export class MessageStore {
     if (!data)
       return;
 
-    this.updateOrInsert(data);
+    this.updateOrInsert(data.data);
   }
   async loadNextMesages(){
     if (this.allMessages.length === 0)
@@ -148,7 +148,7 @@ export class MessageStore {
     if (!data)
       return;
 
-    this.updateOrInsert(data);
+    this.updateOrInsert(data.data);
   }
   getLobbyMessages = ()=>{
     return this.allMessages;
