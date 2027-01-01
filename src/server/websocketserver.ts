@@ -113,7 +113,7 @@ function handleNewMessage(socket: WebSocket, data: ClientSendType){
     writeRequestResponse(socket, data, "failure")
     return;
   }
-  writeRequestResponse(socket, data, "success", [returnedMessage]);
+  writeRequestResponse(socket, data, "success", returnedMessage);
   broadcast(wss, lobbyID, {
     type: "new_message",
     data: returnedMessage
@@ -127,7 +127,7 @@ function handleEditMessage(socket: WebSocket, data: ClientSendType){
     writeRequestResponse(socket, data, "failure")
     return;
   }
-  writeRequestResponse(socket, data, "success", [returnedMessage]);
+  writeRequestResponse(socket, data, "success", returnedMessage);
   broadcast(wss, lobbyID, {
     type: "altered_message",
     data: returnedMessage
@@ -141,7 +141,7 @@ function handleDeleteMessage(socket: WebSocket, data: ClientSendType){
     writeRequestResponse(socket, data, "failure")
     return;
   }
-  writeRequestResponse(socket, data, "success", []);
+  writeRequestResponse(socket, data, "success", null);
   broadcast(wss, lobbyID, {
     type: "deleted_message",
     data: deletedMessage
@@ -154,17 +154,36 @@ function handleSetActiveLobby(socket: WebSocket, data: ClientSendType){
     return;
   }
   ActiveLobbyMapper.set(socket, request.lobbyID);
-  writeRequestResponse(socket, data, "success", [])
+  writeRequestResponse(socket, data, "success", null)
 }
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success", sendMessages: Message[] | null) : void; 
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "failure", sendMessages?: null) : void; 
-function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: string, sendMessages: Message[] | null = null){
-  writeToSocket(socket, {
-    ...data,
-    type: "request_response",
-    result,
-    data: sendMessages
-  } as RequestResponse);
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success", payload: Message | Message[] | null): void;
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "failure"): void;
+function writeRequestResponse(socket: WebSocket, data: ClientSendType, result: "success" | "failure", payload: Message | Message[] | null = null){
+  const base = { type: "request_response" as const, requestID: data.requestID };
+  const requestType = data.request.type;
+  let response: RequestResponse;
+  if (result === "failure"){
+    response = { ...base, requestType, result, data: null };
+  } else {
+    switch (requestType){
+      case "new_message":
+      case "edit_message":
+        if (!payload || Array.isArray(payload)) throw new Error("Expected a message");
+        response = { ...base, requestType, result, data: payload };
+        break;
+      case "request_next_messages":
+      case "request_prev_messages":
+      case "request_recent_messages":
+        if (!Array.isArray(payload)) throw new Error("Expected messages");
+        response = { ...base, requestType, result, data: payload };
+        break;
+      case "delete_message":
+      case "set_active_lobby":
+        response = { ...base, requestType, result, data: null };
+        break;
+    }
+  }
+  writeToSocket(socket, response);
 }
 
 function writeToSocket(socket: WebSocket, data: ServerSendType){

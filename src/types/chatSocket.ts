@@ -1,5 +1,5 @@
 import type { UserID, LobbyID, MessageID } from "./brand";
-import { Message } from "./lobby"
+import type { Message } from "./lobby"
 
 export type ClientSendType = {
   requestID: string,
@@ -36,15 +36,28 @@ export type ClientSetActiveLobbyQuery = {
 }
 
 export type ServerSendType = RequestResponse | BroadCastType;
-export type RequestResponse = ClientSendType & ({
-  type: "request_response"
-  result: "success"
-  data: Message[]
-} | {
-  type: "request_response"
-  result: "failure"
-  data: null
-})
+export type RequestType = ClientRequestType["type"];
+
+export type RequestResultData = {
+  new_message: Message,
+  edit_message: Message,
+  delete_message: null,
+  set_active_lobby: null,
+  request_next_messages: Message[],
+  request_prev_messages: Message[],
+  request_recent_messages: Message[]
+};
+
+export type RequestResponse<K extends RequestType = RequestType> = {
+  [P in K]: {
+    type: "request_response",
+    requestID: string,
+    requestType: P
+  } & (
+    | { result: "success", data: RequestResultData[P] }
+    | { result: "failure", data: null }
+  )
+}[K];
 export type BroadCastType = 
 { type: "new_message", data: Message } | 
 { type: "altered_message", data: Message } | 

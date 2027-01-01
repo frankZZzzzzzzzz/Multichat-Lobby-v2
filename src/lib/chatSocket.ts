@@ -7,7 +7,8 @@ import { ClientRequestType, ClientSendType, ServerSendType, BroadCastType, Reque
 
 type RequestID =  string;
 type RequestFullFillment = {
-  resolve: (arg0: ServerSendType) => void 
+  requestType: ClientRequestType["type"],
+  resolve: (arg0: RequestResponse) => void
 }
 const requests: Map<RequestID, RequestFullFillment> = new Map();
 
@@ -36,7 +37,9 @@ export class ChatSocket {
     const response = JSON.parse(message.data) as ServerSendType;
 
     if (response.type === "request_response"){
-      requests.get(response.requestID)?.resolve(response);
+      const pending = requests.get(response.requestID);
+      if (pending && pending.requestType === response.requestType)
+        pending.resolve(response);
     }
     else
       this.handleBroadCastMessage(response)
@@ -44,8 +47,7 @@ export class ChatSocket {
   private handleBroadCastMessage(message: BroadCastType){
     this.updateMessageListener(message)
   }
-  private async sendAndWaitResponse(data: ClientRequestType)
-    : Promise<ServerSendType>{
+  private async sendAndWaitResponse<R extends ClientRequestType>(data: R): Promise<RequestResponse<R["type"]>>{
     await this.ready;
 
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN){
@@ -59,7 +61,7 @@ export class ChatSocket {
       request: data
     } satisfies ClientSendType);
 
-    return (new Promise((resolve, reject) => {
+    const response = await new Promise<RequestResponse>((resolve, reject) => {
       //Set what happens if request times out
       setTimeout(()=>{
         requests.delete(requestID);
@@ -67,9 +69,10 @@ export class ChatSocket {
       }, REQUEST_TIMEOUT_DURATION);
 
       //Add to Requests Map and send
-      requests.set(requestID, { resolve })
+      requests.set(requestID, { resolve, requestType: data.type })
       this.socket.send(sendString);
-    }));
+    });
+    return response as RequestResponse<R["type"]>;
   }
 
   async setActiveLobby(lobbyID: LobbyID){
@@ -77,7 +80,7 @@ export class ChatSocket {
       type: "set_active_lobby",
       lobbyID
     } satisfies ClientRequestType)
-    return (response as RequestResponse);
+    return response;
   }
   async createMessagesRequest(message: string){
     return await this.sendAndWaitResponse({
