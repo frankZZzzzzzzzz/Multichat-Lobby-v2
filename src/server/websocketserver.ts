@@ -1,3 +1,5 @@
+import { brandCast } from "@/types/brand";
+import type { UserID, LobbyID } from "../types/brand";
 //Config
 const SERVER_ADDRESS = "ws://localhost:3001";
 
@@ -14,10 +16,10 @@ import { getDBNextMessages, getDBPrevMessages, getDBRecentMessages } from "@/dat
 import { getMemberRole } from "@/database/queries/lobbies";
 
 const wss = new WebSocketServer({ port: 3001 });
-const ActiveLobbyMapper = new Map<WebSocket, number>();
+const ActiveLobbyMapper = new Map<WebSocket, LobbyID>();
 
 wss.on("connection", (socket, request) => {
-  const userID = Number(new URL(request.url!, SERVER_ADDRESS).searchParams.get("userID"));
+  const userID = brandCast<UserID>(Number(new URL(request.url!, SERVER_ADDRESS).searchParams.get("userID")));
   const cookies = parseCookie(request.headers.cookie || "");
 
   if (!validateSession(cookies, userID)){
@@ -25,7 +27,7 @@ wss.on("connection", (socket, request) => {
     return;
   }
 
-  const validate = (userID: number) => validateSession(cookies, userID);
+  const validate = (userID: UserID) => validateSession(cookies, userID);
 
   socket.on("close", ()=>{
     ActiveLobbyMapper.delete(socket);
@@ -61,7 +63,7 @@ function handleMessage(socket: WebSocket, data: ClientSendType){
     case "set_active_lobby":        handleSetActiveLobby(socket, data); break;
   }
 }
-function validateSession(cookie: Cookies, userID: number | null){
+function validateSession(cookie: Cookies, userID: UserID | null){
   if (!userID)
     return false;
 
@@ -169,7 +171,7 @@ function writeToSocket(socket: WebSocket, data: ServerSendType){
   if (socket.readyState === WebSocket.OPEN)
     socket.send(JSON.stringify(data));
 }
-function broadcast(wss: WebSocketServer, lobbyID: number, data: BroadCastType, exception: WebSocket | null = null){
+function broadcast(wss: WebSocketServer, lobbyID: LobbyID, data: BroadCastType, exception: WebSocket | null = null){
   for (const webSocket of wss.clients)
     if (webSocket !== exception && webSocket.readyState === WebSocket.OPEN && ActiveLobbyMapper.get(webSocket) === lobbyID)
       webSocket.send(JSON.stringify(data));

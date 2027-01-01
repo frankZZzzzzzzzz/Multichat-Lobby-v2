@@ -1,4 +1,8 @@
+
 "use client"
+import { brandCast } from "@/types/brand";
+import type { UserID, LobbyID } from "../../../types/brand";
+
 import { Dispatch, memo, MouseEventHandler, SetStateAction, useContext, createContext, useEffect, useMemo, useRef, useState } from "react";
 import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -23,7 +27,7 @@ export default function ChatPage(){
     return () => messageStore.closeConnection();
   }, [messageStore, userID]);
 
-  const [currentLobbyID, setCurrentLobbyID] = useState<number | null>(null);
+  const [currentLobbyID, setCurrentLobbyID] = useState<LobbyID | null>(null);
   //const 
   return(
   <MessageStoreContext.Provider value={messageStore}>
@@ -35,11 +39,11 @@ export default function ChatPage(){
   );
 }
 
-function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<number | null>> }){
+function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<LobbyID | null>> }){
   const userID = useContext(AuthContext)!.userID!;
   const queryClient = useQueryClient();
 
-  const { data: lobbyList = [], isLoading, error } = useQuery<number[]>({
+  const { data: lobbyList = [], isLoading, error } = useQuery<LobbyID[]>({
     queryKey: ["lobbies", userID],
     queryFn: () => {
       if (userID)
@@ -93,14 +97,14 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
     </div>
   );
 }
-function LobbyItem ( { lobbyID , onClick } : { lobbyID : number, onClick: MouseEventHandler<HTMLButtonElement>}){
+function LobbyItem ( { lobbyID , onClick } : { lobbyID : LobbyID, onClick: MouseEventHandler<HTMLButtonElement>}){
   return (
     <button className={styles.lobby_list_item} onClick={onClick}>
       {lobbyID}
     </button>
   );
 }
-function LobbySection( { currentLobbyID } : { currentLobbyID: number | null}){
+function LobbySection( { currentLobbyID } : { currentLobbyID: LobbyID | null}){
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   return (
     <div className={styles.lobby_section}>
@@ -124,7 +128,7 @@ function LobbyHeader( { onClick } : { onClick: () => void }){
     </div>
   )
 }
-function LobbyMessages( { currentLobbyID }: { currentLobbyID: number | null} ){
+function LobbyMessages( { currentLobbyID }: { currentLobbyID: LobbyID | null} ){
   const messageStore = useContext(MessageStoreContext)!;
   const messages = useMessages(messageStore);
 
@@ -162,7 +166,7 @@ const MessageItem = memo(function MessageItem( { message } : {message: Message})
     </div>
   )
 })
-function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
+function LobbyInput( { currentLobbyID } : { currentLobbyID: LobbyID | null } ){
   const messageStore = useContext(MessageStoreContext);
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -203,7 +207,7 @@ function LobbyInput( { currentLobbyID } : { currentLobbyID: number | null } ){
     </div>
   )
 }
-function LobbySettings( { currentLobbyID } : { currentLobbyID : number | null }){
+function LobbySettings( { currentLobbyID } : { currentLobbyID : LobbyID | null }){
   return(
   <div className={styles.lobby_settings}>
     { !currentLobbyID ?
@@ -213,7 +217,7 @@ function LobbySettings( { currentLobbyID } : { currentLobbyID : number | null })
   </div>
   )
 }
-function LobbyMembers( { currentLobbyID } : { currentLobbyID: number } ){
+function LobbyMembers( { currentLobbyID } : { currentLobbyID: LobbyID } ){
   const userID = useContext(AuthContext)!.userID!;
   const queryClient = useQueryClient();
 
@@ -249,7 +253,7 @@ function LobbyMembers( { currentLobbyID } : { currentLobbyID: number } ){
       }}>
         <h3>Lobby Members</h3>
         <InviteUserModal currentLobbyID={currentLobbyID}/> 
-        {//<button className={styles.member_options}>⋮Invite</button>
+        {//<button className={styles.member_options}>â‹®Invite</button>
         }
       </div>
       {
@@ -272,7 +276,7 @@ function LobbyMembers( { currentLobbyID } : { currentLobbyID: number } ){
     </div>
   )
 }
-function InviteUserModal( { currentLobbyID } : { currentLobbyID : number}){
+function InviteUserModal( { currentLobbyID } : { currentLobbyID : LobbyID}){
   const userID = useContext(AuthContext)!.userID;
   const dialogRef = useRef<HTMLDialogElement>(null);
   const queryClient = useQueryClient();
@@ -282,7 +286,9 @@ function InviteUserModal( { currentLobbyID } : { currentLobbyID : number}){
     const form = event.currentTarget;
     const formData = new FormData(form);
 
-    const inviteeID = Number(formData.get("userID"))
+    const inviteeNumber = Number(formData.get("userID"));
+    if (!Number.isSafeInteger(inviteeNumber) || inviteeNumber <= 0) return;
+    const inviteeID = brandCast<UserID>(inviteeNumber);
     addMemberAction(currentLobbyID, userID!, inviteeID)
       .then((message)=>{
         queryClient.invalidateQueries({ 

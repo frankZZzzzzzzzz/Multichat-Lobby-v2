@@ -1,138 +1,147 @@
-.page{
+.page {
   display: flex;
-  flex-direction: row;
   flex: 1;
   min-height: 0;
-  max-height: 100%;
-  max-width: 100%;
-}
-.lobby_list{
-  display: flex;
-  flex-direction: column;
-
-  border-right: 1px solid black;
-  padding-right: 10px;
   min-width: 0;
-  height: 100%;
+  overflow: hidden;
+  background: var(--surface);
 }
-.lobby_list_header{
-  display: grid;
-  grid-template-columns: auto auto;
-  justify-items: center;
-  align-items: center;
-
-  margin: 3px;
-}
-.lobby_list_add_button{
-  min-width: 0px;
-  aspect-ratio: 1 1;
-}
-.lobby_list_item{
-  border: 1px solid black;
-  background-color: var(--button-color);
-  text-align: left;
-}
-.lobby_list_item:hover{
-  background-color: var(--button-hover-color);
-}
-.lobby_list_item:active{
-  background-color: var(--button-active-color);
-}
-.lobby_section{
-  flex-grow: 1;
-  display: flex;
-  flex-direction: row;
-  height: 100%;
-}
-.lobby_interactive{
-  flex-grow: 1;
+.lobby_list {
   display: flex;
   flex-direction: column;
-
-  position: relative;
+  gap: .45rem;
+  width: clamp(160px, 20vw, 270px);
+  flex-shrink: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.2rem .9rem;
+  border-right: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--muted);
 }
-.lobby_header{
-  position: absolute;
+.lobby_list_header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .1rem .2rem .8rem;
 }
-.lobby_messages{
+.lobby_list_header h1 { font-size: 1.25rem; color: var(--ink); }
+.lobby_list_add_button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: var(--accent);
+  color: white;
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.lobby_list_add_button:hover:not(:disabled) { background: var(--accent-hover); }
+.lobby_list_item {
+  text-align: left;
+  font-weight: 600;
+  border-color: transparent;
+  background: transparent;
+  padding: .65rem .8rem;
+}
+.lobby_list_item:focus { background: var(--accent-soft); color: var(--accent); }
+.lobby_section { display: flex; flex: 1; min-width: 0; min-height: 0; }
+.lobby_interactive { display: flex; flex-direction: column; flex: 1; min-width: 0; min-height: 0; }
+.lobby_header {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  min-height: 54px;
+  padding: .6rem clamp(1rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--line);
+}
+.lobby_header button { font-size: .85rem; font-weight: 600; }
+.lobby_messages {
   flex: 1;
   display: flex;
   flex-direction: column;
+  min-height: 0;
   overflow-y: auto;
+  padding: 1.25rem clamp(1rem, 3vw, 2rem);
+  gap: .75rem;
 }
-.lobby_messages > :first-child {
-  margin-top: auto; /* puts the free space above */
-}
-.message_button{
-  border: none;
-  border-radius: 3px;
-  box-shadow: 0px 0px 4px 1px rgba(0, 0, 0, .7),
-              inset 0px 0px 2px 1px rgba(0, 0, 0, .3);
-  background-color: transparent;
-
+.lobby_messages > :first-child { margin-top: auto; }
+.message_button {
   align-self: center;
   width: fit-content;
+  border-radius: 999px;
+  padding: .35rem .9rem;
+  font-size: .8rem;
+  color: var(--muted);
 }
-.message_button:hover{
-  background-color: rgba(0, 0, 0, .05);
-}
-.message_button:active{
-  background-color: rgba(0, 0, 0, .1);
-}
-.message_item{
+.message_item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .75rem; align-items: start; }
+.message_icon {
   display: grid;
-  grid-template-columns: auto 1fr;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: .65rem;
+  font-weight: 700;
 }
-.message_icon{
-  padding: 10px;
-  aspect-ratio: 1 1;
-}
-.message_item small, 
-.message_item p {
-  white-space: pre-wrap;
-  margin: 0;
-} 
-.input_container{
-  display: flex;
-  min-width: 0;
-  max-width: 100%;
-}
-.lobby_input{
+.message_item small { color: var(--muted); font-weight: 600; }
+.message_item p { color: var(--ink); overflow-wrap: anywhere; }
+.message_item small, .message_item p { white-space: pre-wrap; margin: 0; }
+.input_container { display: flex; min-width: 0; padding: .7rem clamp(1rem, 3vw, 2rem) 1rem; }
+.lobby_input {
   resize: none;
   flex: 1;
-  field-sizing: fixed;
-  min-height: 3rem;
+  min-width: 0;
+  min-height: 48px;
   max-height: 25vh;
-  min-width: 0px;
   overflow-y: auto;
   overflow-wrap: anywhere;
-  vertical-align: top;
-  box-sizing: border-box;
-  
-  margin: 0px 10px 10px 10px;
-  border-radius: 5px;
+  border-radius: 14px;
+  background: var(--canvas);
 }
-.lobby_settings{
-  border-left: 1px solid black;
+.lobby_input:disabled { opacity: .65; }
+.lobby_settings {
+  width: clamp(190px, 22vw, 300px);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  border-left: 1px solid var(--line);
+  background: var(--canvas);
+  color: var(--muted);
 }
-.member_list{
-  padding: 10px;
-
-  display: grid;
-  grid-template-columns: auto;
-  white-space: break-spaces;
+.member_list { display: grid; gap: .65rem; }
+.member_list > div:first-child { align-items: center; gap: .5rem; }
+.member_list h3 { font-size: 1rem; color: var(--ink); }
+.member_options { padding: .35rem; font-size: .8rem; }
+.member_options p { margin: 0; }
+.member_item { display: flex; gap: .4rem; padding: .55rem .65rem; background: var(--surface); border: 1px solid var(--line); border-radius: 9px; }
+.invite_user_modal {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 1.5rem;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow);
+  max-width: calc(100vw - 2rem);
 }
-.member_options{
-  padding: 5px;
-  font-size: .75rem;
-}
-.member_options p{
-  margin: 0;
-} 
-.member_item{
-  display: flex;
-  flex-direction: row;
-}
-.invite_user_modal{
-  border-radius: 20px;
+.invite_user_modal::backdrop { background: rgba(25, 34, 52, .35); }
+.invite_user_modal form { display: grid; gap: .8rem; }
+.invite_user_modal label { font-weight: 600; }
+@media (max-width: 700px) {
+  .lobby_list { width: 125px; padding: .8rem .5rem; }
+  .lobby_list_header h1 { font-size: 1rem; }
+  .lobby_section { position: relative; }
+  .lobby_settings {
+    position: absolute;
+    right: 0;
+    top: 54px;
+    bottom: 0;
+    width: min(250px, 100%);
+    box-shadow: var(--shadow);
+    z-index: 2;
+  }
+  .message_icon { width: 28px; height: 28px; border-radius: 8px; }
 }

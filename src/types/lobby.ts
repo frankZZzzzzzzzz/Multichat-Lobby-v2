@@ -1,10 +1,11 @@
+import type { UserID, MessageID, UnixTimestamp, MemberRole, MessageText } from "./brand";
 export type Message = {
-  userID: number,
-  messageID: number,
-  unixTimeStamp: number,
-  text: string
+  userID: UserID,
+  messageID: MessageID,
+  unixTimeStamp: UnixTimestamp,
+  text: MessageText
 }
 export type Member = {
-  userID: number,
-  role: string
+  userID: UserID,
+  role: MemberRole
 }

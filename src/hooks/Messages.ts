@@ -1,3 +1,4 @@
+import type { UserID, LobbyID, MessageID } from "../types/brand";
 import { useSyncExternalStore } from "react";
 
 import { Message } from "@/types/lobby";
@@ -39,7 +40,7 @@ export class MessageStore {
     this.alertErrorListeners();
   }
   private updateOrInsert(incomingMessages: Message[]){
-    const map = new Map<number, Message>();
+    const map = new Map<MessageID, Message>();
 
     for (const message of this.allMessages)
       map.set(message.messageID, message);
@@ -64,10 +65,10 @@ export class MessageStore {
     this.allMessages = [];
     this.errorMessage = "";
   }
-  connect(userID: number){
+  connect(userID: UserID){
     this.chatSocket = new ChatSocket(userID, (message)=>this.updateMessages(message));
   }
-  async setActiveLobby(lobbyID: number){
+  async setActiveLobby(lobbyID: LobbyID){
     const data = await this.request(
       this.chatSocket!.setActiveLobby(lobbyID),
       "Could not Set Lobby"
@@ -91,7 +92,7 @@ export class MessageStore {
     this.allMessages.sort((a, b) => a.unixTimeStamp - b.unixTimeStamp);
     this.alertMessageListeners();
   }
-  async editMessage(messageID: number, newMessage: string){
+  async editMessage(messageID: MessageID, newMessage: string){
     const data = await this.request(
       this.chatSocket!.editMessageRequest(messageID, newMessage),
       "Could not Edit Message"
@@ -102,7 +103,7 @@ export class MessageStore {
 
     this.updateOrInsert(data);
   }
-  async deleteMessage(messageID: number){
+  async deleteMessage(messageID: MessageID){
     const data = await this.request(
       this.chatSocket!.deleteMessageRequest(messageID),
       "Unable to Delete Message"

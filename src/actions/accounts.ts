@@ -1,4 +1,6 @@
 "use server"
+import type {  } from "../types/brand";
+
 import "server-only"
 
 import { createUser } from "@/services/users";
@@ -21,8 +23,8 @@ export async function createAccount(email: string, password: string)
       error: "Cannot Create Account"
     } as AccountCreationFailure;
 
-  const userID = result as number;
-  await startNewSession(userID as number);
+  const userID = result;
+  await startNewSession(userID);
   return {
     success: true,
     userID

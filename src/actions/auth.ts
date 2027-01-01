@@ -1,4 +1,6 @@
 "use server"
+import type { UserID, Email } from "../types/brand";
+
 import "server-only"
 
 import { cookies } from 'next/headers';
@@ -16,7 +18,7 @@ export async function login(email: string, password: string){
 
   return (await startNewSession(userID));
 }
-export async function logoutSession(userID: number){
+export async function logoutSession(userID: UserID){
   const cookieStore = await cookies();
   const name = `session_${userID}`;
   const sessionToken = cookieStore.get(name)?.value;
@@ -36,7 +38,7 @@ export async function logoutAllSession(){
   }
 }
 
-export async function validateSession(userID: number)
+export async function validateSession(userID: UserID)
   : Promise<AuthContextType["userID"]>{
   const cookieStore = await cookies();
   const sessionCookie = cookieStore.get(`session_${userID}`);
@@ -69,7 +71,7 @@ export async function getAllSessions(){
   const cookieStore = await cookies();
   const allSessions = cookieStore.getAll().filter(({ name }) => name.startsWith("session_"));
 
-  const allActiveSessionInfo: { userID: number, email: string }[] = [];
+  const allActiveSessionInfo: { userID: UserID, email: Email }[] = [];
 
   allSessions.forEach((session) => {
     const userInfo = getSessionUserInfo(session.value);

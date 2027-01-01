@@ -1,3 +1,4 @@
+import { brandCast, UserID, Email, PasswordHash } from "../../types/brand";
 import "server-only"
 
 import { Statement } from "better-sqlite3";
@@ -6,8 +7,8 @@ import Database from "../db"
 
 let insertNewUserStatement: Statement | undefined;
 let getUserIDStatement: Statement | undefined;
-let getHashedPasswordStatement: Statement<unknown[], { userID: number, hashedPassword: string }> | undefined;
-let getEmailStatement: Statement<unknown[], { email: string }> | undefined;
+let getHashedPasswordStatement: Statement<unknown[], { userID: UserID, hashedPassword: PasswordHash }> | undefined;
+let getEmailStatement: Statement<unknown[], { email: Email }> | undefined;
 
 export function insertNewUser(email: string, hashedPassword: string){
   if (getHashedPassword(email) !== null)
@@ -18,11 +19,11 @@ export function insertNewUser(email: string, hashedPassword: string){
     VALUES (?, ?)
   `);
 
-  return statement.run(email, hashedPassword).lastInsertRowid;
+  return brandCast<UserID>(Number(statement.run(email, hashedPassword).lastInsertRowid));
 }
 export function getUserID(sessionToken: string){
 
-  const statement = getUserIDStatement ??= Database.prepare<unknown[],{ userID: number }>(`
+  const statement = getUserIDStatement ??= Database.prepare<unknown[],{ userID: UserID }>(`
     SELECT user_id as userID FROM sessions
     WHERE token = ?
     `);
@@ -33,7 +34,7 @@ export function getUserID(sessionToken: string){
 export function getHashedPassword(email: string){
   const statement = 
     getHashedPasswordStatement ??= 
-      Database.prepare<unknown[], { userID: number, hashedPassword: string }>(`
+      Database.prepare<unknown[], { userID: UserID, hashedPassword: PasswordHash }>(`
     SELECT id AS userID, password AS hashedPassword FROM users
     where email = ?
   `);
@@ -41,10 +42,10 @@ export function getHashedPassword(email: string){
   const value = statement.get(email);
   return (value ?? null);
 }
-export function getEmail(userID: number){
+export function getEmail(userID: UserID){
   const statement = 
     getEmailStatement ??= 
-      Database.prepare<unknown[], { email: string }>(`
+      Database.prepare<unknown[], { email: Email }>(`
     SELECT email FROM users
     WHERE id = ?
   `)

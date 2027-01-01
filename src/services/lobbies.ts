@@ -1,7 +1,8 @@
+import type { UserID, LobbyID } from "../types/brand";
 import { createTransaction } from "@/database/helpful";
 import { deleteLobbyMember, getMemberRole, insertLobbyMember, insertNewLobby, selectMembersList, updateMemberRole } from "@/database/queries/lobbies"
 
-function removeLobbyMember(actorID: number, targetID: number, lobbyID: number){
+function removeLobbyMember(actorID: UserID, targetID: UserID, lobbyID: LobbyID){
   if (actorID === targetID)
     throw new Error("Use leave lobby")
 
@@ -18,7 +19,7 @@ function removeLobbyMember(actorID: number, targetID: number, lobbyID: number){
 function leaveLobby(){
 
 }
-function transferLobbyOwnership(actorID: number, targetID: number, lobbyID: number, newActorRole: string){
+function transferLobbyOwnership(actorID: UserID, targetID: UserID, lobbyID: LobbyID, newActorRole: string){
   if (getMemberRole(lobbyID, actorID) != "owner")
     throw new Error("Cannot Transfer Ownership");
   if (!getMemberRole(lobbyID, targetID))
@@ -27,8 +28,8 @@ function transferLobbyOwnership(actorID: number, targetID: number, lobbyID: numb
   updateMemberRole(lobbyID, targetID, "owner");
   updateMemberRole(lobbyID, actorID, newActorRole);
 }
-export function createNewLobby(userID: number){
-  const createLobby = createTransaction((user_id: number) => {
+export function createNewLobby(userID: UserID){
+  const createLobby = createTransaction((user_id: UserID) => {
     const newLobbyID = insertNewLobby();
 
     if (!newLobbyID)
@@ -41,8 +42,8 @@ export function createNewLobby(userID: number){
   
   return (createLobby(userID));
 }
-export function getMemberList(lobbyID: number, userID: number){
-  const getList = createTransaction((lobbyID: number, userID: number) => {
+export function getMemberList(lobbyID: LobbyID, userID: UserID){
+  const getList = createTransaction((lobbyID: LobbyID, userID: UserID) => {
     if (!getMemberRole(lobbyID, userID))
       throw new Error("Cannot get list");
 
@@ -50,7 +51,7 @@ export function getMemberList(lobbyID: number, userID: number){
   })
   return getList(lobbyID, userID);
 }
-export function addMember(lobbyID: number, userID: number, inviteeID: number){
+export function addMember(lobbyID: LobbyID, userID: UserID, inviteeID: UserID){
   if (!getMemberRole(lobbyID, userID))
     throw new Error("Cannot Add");
 

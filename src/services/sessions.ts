@@ -1,3 +1,4 @@
+import type { UserID } from "../types/brand";
 import "server-only"
 
 import { createHash, randomBytes } from "node:crypto";
@@ -7,7 +8,7 @@ import { getEmail } from "@/database/queries/users";
 function hashSession(SessionToken: string){
   return createHash('sha256').update(SessionToken).digest("base64url");
 }
-export function createSession(userID: number){
+export function createSession(userID: UserID){
   const token = randomBytes(32).toString('base64url');
   const hashedToken = createHash('sha256').update(token).digest("base64url");
 
@@ -34,7 +35,9 @@ export function getSessionUserInfo(SessionToken: string){
   if (!userID)
       return (null);
 
-  const email = getEmail(userID) as string;
+  const email = getEmail(userID);
+  if (email === null)
+    return null;
 
   return ({ userID, email })
 }
