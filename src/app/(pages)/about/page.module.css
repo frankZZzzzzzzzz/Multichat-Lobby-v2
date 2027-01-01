@@ -3,9 +3,8 @@
   margin: clamp(2rem, 8vh, 6rem) auto;
   padding: clamp(1.5rem, 4vw, 3rem);
   border: 1px solid var(--line);
-  border-radius: 20px;
+  border-radius: 3px;
   background: var(--surface);
-  box-shadow: var(--shadow);
 }
 .title { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 1rem; }
 .description { font-size: 1.1rem; line-height: 1.75; color: var(--muted); }

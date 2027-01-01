@@ -3,7 +3,7 @@ import type { UserID, LobbyID } from "../types/brand";
 
 import { selectLobbyList } from "@/database/queries/lobbies";
 import { validateSession } from "./auth";
-import { addMember, createNewLobby, getMemberList } from "@/services/lobbies";
+import { addMember, createNewLobby, getMemberList, renameLobby } from "@/services/lobbies";
 
 export async function getLobbyList(userID: UserID){
   if (!await validateSession(userID))
@@ -31,4 +31,11 @@ export async function addMemberAction(lobbyID: LobbyID, userID: UserID, inviteeI
   if (addMember(lobbyID, userID, inviteeID))
     return ("User successfully added");
   return ("User could not be added");
+}
+export async function renameLobbyAction(lobbyID: LobbyID, userID: UserID, name: string){
+  const validatedUserID = await validateSession(userID);
+  if (!validatedUserID)
+    throw new Error("Not logged in");
+
+  return renameLobby(lobbyID, validatedUserID, name);
 }

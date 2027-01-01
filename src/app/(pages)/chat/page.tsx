@@ -9,7 +9,7 @@ import { QueryClient, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AuthContext } from "@/components/Providers/AuthProvider";
 
 import styles from "./page.module.css"
-import { Member, Message } from "@/types/lobby";
+import type { LobbySummary, Member, Message } from "@/types/lobby";
 import { MessageStore, useErrors, useMessages } from "@/hooks/Messages";
 import { addMemberAction, createNewLobbyAction, getLobbyList, getMemberListAction } from "@/actions/lobbies";
 
@@ -27,23 +27,23 @@ export default function ChatPage(){
     return () => messageStore.closeConnection();
   }, [messageStore, userID]);
 
-  const [currentLobbyID, setCurrentLobbyID] = useState<LobbyID | null>(null);
+  const [currentLobby, setCurrentLobby] = useState<LobbySummary | null>(null);
   //const 
   return(
   <MessageStoreContext.Provider value={messageStore}>
     <div className={styles.page}>
-      <LobbyList setCurrentLobbyID={setCurrentLobbyID}/>
-      <LobbySection currentLobbyID={currentLobbyID} />
+      <LobbyList setCurrentLobby={setCurrentLobby}/>
+      <LobbySection currentLobby={currentLobby} />
     </div>
   </MessageStoreContext.Provider>
   );
 }
 
-function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetStateAction<LobbyID | null>> }){
+function LobbyList( { setCurrentLobby } : { setCurrentLobby: Dispatch<SetStateAction<LobbySummary | null>> }){
   const userID = useContext(AuthContext)!.userID!;
   const queryClient = useQueryClient();
 
-  const { data: lobbyList = [], isLoading, error } = useQuery<LobbyID[]>({
+  const { data: lobbyList = [], isLoading, error } = useQuery<LobbySummary[]>({
     queryKey: ["lobbies", userID],
     queryFn: () => {
       if (userID)
@@ -86,25 +86,27 @@ function LobbyList( { setCurrentLobbyID } : { setCurrentLobbyID:  Dispatch<SetSt
         lobbyList!.length === 0 ?
         "No Current Lobbies" 
         :
-        lobbyList!.map( (lobbyID) => {
+        lobbyList.map( (lobby) => {
           return <LobbyItem 
-            key={lobbyID} 
-            lobbyID={lobbyID} 
-            onClick={()=>setCurrentLobbyID(lobbyID)}
+            key={lobby.lobbyID}
+            lobby={lobby}
+            onClick={()=>setCurrentLobby(lobby)}
           />
         })
       }
     </div>
   );
 }
-function LobbyItem ( { lobbyID , onClick } : { lobbyID : LobbyID, onClick: MouseEventHandler<HTMLButtonElement>}){
+function LobbyItem ( { lobby, onClick } : { lobby: LobbySummary, onClick: MouseEventHandler<HTMLButtonElement> }){
   return (
     <button className={styles.lobby_list_item} onClick={onClick}>
-      {lobbyID}
+      <span className={styles.lobby_name}>{lobby.name || "Unnamed lobby"}</span>
+      <small className={styles.lobby_id}>(#{lobby.lobbyID})</small>
     </button>
   );
 }
-function LobbySection( { currentLobbyID } : { currentLobbyID: LobbyID | null}){
+function LobbySection( { currentLobby } : { currentLobby: LobbySummary | null }){
+  const currentLobbyID = currentLobby?.lobbyID ?? null;
   const [settingsOpen, setSettingsOpen] = useState<boolean>(false);
   return (
     <div className={styles.lobby_section}>

@@ -16,7 +16,7 @@
   height: 34px;
   object-fit: contain;
   padding: 6px;
-  border-radius: 10px;
+  border-radius: 3px;
 }
 .navigation_bar > a img { background: var(--accent-soft); }
 .menu { display: flex; align-items: center; gap: .35rem; margin-right: auto; }
@@ -24,7 +24,7 @@
 .menu a {
   display: block;
   padding: .45rem .85rem;
-  border-radius: 9px;
+  border-radius: 3px;
   color: var(--muted);
   font-weight: 600;
   text-transform: capitalize;
@@ -44,7 +44,7 @@
   max-width: min(320px, 85vw);
   padding: .75rem;
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 3px;
   background: var(--surface);
   box-shadow: var(--shadow);
   color: var(--muted);

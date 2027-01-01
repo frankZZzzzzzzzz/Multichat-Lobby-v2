@@ -1,4 +1,4 @@
-import type { UserID, MessageID, UnixTimestamp, MemberRole, MessageText } from "./brand";
+import type { UserID, LobbyID, LobbyName, MessageID, UnixTimestamp, MemberRole, MessageText } from "./brand";
 export type Message = {
   userID: UserID,
   messageID: MessageID,
@@ -9,3 +9,7 @@ export type Member = {
   userID: UserID,
   role: MemberRole
 }
+export type LobbySummary = {
+  lobbyID: LobbyID,
+  name: LobbyName | null
+};

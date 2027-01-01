@@ -3,15 +3,16 @@ import "server-only"
 
 import { Statement } from "better-sqlite3";
 import Database from "../db"
-import { Member } from "@/types/lobby";
+import type { LobbySummary, Member } from "@/types/lobby";
 
 let insertLobbyStatement: Statement<[],LobbyID> | undefined;
 let deleteLobbyStatement: Statement | undefined;
 let insertLobbyMemberStatement: Statement | undefined;
 let deleteLobbyMemberStatement: Statement | undefined;
 let getMemberRoleStatement: Statement<[LobbyID, UserID], { role: MemberRole }> | undefined;
+let renameLobbyStatement: Statement<[string, LobbyID], LobbySummary> | undefined;
 let updateMemberRoleStatement: Statement | undefined;
-let selectLobbyListStatement: Statement | undefined;
+let selectLobbyListStatement: Statement<[UserID], LobbySummary> | undefined;
 let selectMemberListStatement: Statement | undefined;
 
 export function insertNewLobby(){
@@ -71,12 +72,14 @@ export function updateMemberRole(lobbyID: LobbyID, userID: UserID, newRole: stri
   statement.run(newRole, lobbyID, userID);
 }
 export function selectLobbyList(userID: UserID){
-  const statement = selectLobbyListStatement ??= Database.prepare(`
-    SELECT lobby_id as lobbyID FROM lobby_members
-    WHERE user_id = ?
-    ORDER BY lobby_id DESC;
-  `).pluck();
-  return statement.all(userID) as LobbyID[];
+  const statement = selectLobbyListStatement ??= Database.prepare<[UserID], LobbySummary>(`
+    SELECT lobbies.id AS lobbyID, lobbies.name AS name
+    FROM lobby_members
+    JOIN lobbies ON lobbies.id = lobby_members.lobby_id
+    WHERE lobby_members.user_id = ?
+    ORDER BY lobbies.id DESC;
+  `);
+  return statement.all(userID);
 }
 export function selectMembersList(lobbyID: LobbyID){
   const statement = selectMemberListStatement ??= Database.prepare(`
@@ -85,4 +88,11 @@ export function selectMembersList(lobbyID: LobbyID){
     ORDER BY userID DESC
   `)
   return statement.all(lobbyID) as Member[]
+}
+export function updateLobbyName(lobbyID: LobbyID, name: string){
+  const statement = renameLobbyStatement ??= Database.prepare<[string, LobbyID], LobbySummary>(`
+    UPDATE lobbies SET name = ? WHERE id = ?
+    RETURNING id AS lobbyID, name;
+  `);
+  return statement.get(name, lobbyID) ?? null;
 }
