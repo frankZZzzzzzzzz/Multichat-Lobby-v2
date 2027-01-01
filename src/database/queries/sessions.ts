@@ -1,3 +1,4 @@
+import type { UserID } from "../../types/brand";
 import "server-only"
 
 import { Statement } from "better-sqlite3";
@@ -6,9 +7,9 @@ import Database from "../db"
 
 let addSessionTokenStatement: Statement | undefined;
 let invalidateSessionTokenStatement: Statement | undefined;
-let sessionExistsStatement: Statement<unknown[], { id: number, user_id: number, token: string}> | undefined;
+let sessionExistsStatement: Statement<unknown[], { id: number, user_id: UserID, token: string}> | undefined;
 
-export function addSessionToken(userID: number, hashedToken: string){
+export function addSessionToken(userID: UserID, hashedToken: string){
   const statement = addSessionTokenStatement ??= Database.prepare(`
     INSERT INTO sessions (user_id, token)
     VALUES (?, ?)
@@ -27,7 +28,7 @@ export function invalidateSessionToken(hashedSessionToken: string){
 export function sessionExists(hashedSessionToken: string){
   const statement = 
     sessionExistsStatement ??=
-      Database.prepare<unknown[], { id: number, user_id: number, token: string}>(`
+      Database.prepare<unknown[], { id: number, user_id: UserID, token: string}>(`
     SELECT * FROM sessions
     WHERE token = ?
   `);

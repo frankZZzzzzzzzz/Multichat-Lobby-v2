@@ -1,4 +1,6 @@
 'use client';
+import type { UserID } from "../../types/brand";
+
 
 import { ReactNode, useState, useEffect, createContext, useCallback } from "react";
 
@@ -8,7 +10,7 @@ import { validateRandomAvailableSession, logoutSession, validateSession } from "
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 export default function AuthProvider( { children } : { children: ReactNode} ){
-  const [userID, setUserID] = useState<number | null>(null);
+  const [userID, setUserID] = useState<UserID | null>(null);
 
   const refreshUser = useCallback(async () => {
     if (userID === null)

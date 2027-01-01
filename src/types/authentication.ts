@@ -1,13 +1,14 @@
+import type { UserID } from "./brand";
 export type AuthContextType = {
-  userID: number | null;
-  setUserID: (userId: number) => void;
+  userID: UserID | null;
+  setUserID: (userId: UserID) => void;
   refreshUser: () => void;
   logout: () => void;
 };
 export type AuthenticationResult = AuthenticationSuccess | AuthenticationFailure
 export type AuthenticationSuccess = {
   success: true;
-  userID: number;
+  userID: UserID;
 }
 export type AuthenticationFailure = {
   success: false;
@@ -15,7 +16,7 @@ export type AuthenticationFailure = {
 }
 export type SessionValidationResult = {
   valid: true;
-  userID: number;
+  userID: UserID;
 } | {
   valid: false;
 }

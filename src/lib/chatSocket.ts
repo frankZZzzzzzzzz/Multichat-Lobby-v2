@@ -1,3 +1,4 @@
+import type { UserID, LobbyID, MessageID } from "../types/brand";
 //CONFIG
 const REQUEST_TIMEOUT_DURATION = 1500;
 const SERVER_ADDRESS = "ws://localhost:3001"
@@ -11,12 +12,12 @@ type RequestFullFillment = {
 const requests: Map<RequestID, RequestFullFillment> = new Map();
 
 export class ChatSocket {
-  userID: number;
+  userID: UserID;
   private ready: Promise<void>;
   private socket: WebSocket;
   private updateMessageListener: (message: BroadCastType) => void;
 
-  constructor (userID: number, updateMessageListener: (message: BroadCastType) => void){
+  constructor (userID: UserID, updateMessageListener: (message: BroadCastType) => void){
     const url = new URL(SERVER_ADDRESS);
     url.searchParams.set("userID", userID.toString());
 
@@ -71,7 +72,7 @@ export class ChatSocket {
     }));
   }
 
-  async setActiveLobby(lobbyID: number){
+  async setActiveLobby(lobbyID: LobbyID){
     const response = await this.sendAndWaitResponse({
       type: "set_active_lobby",
       lobbyID
@@ -85,7 +86,7 @@ export class ChatSocket {
     } satisfies ClientRequestType)
   }
   
-  async editMessageRequest(messageID: number, newText: string){
+  async editMessageRequest(messageID: MessageID, newText: string){
     return await this.sendAndWaitResponse({
       type: "edit_message",
       messageID,
@@ -93,19 +94,19 @@ export class ChatSocket {
     } satisfies ClientRequestType)
   }
 
-  async deleteMessageRequest(messageID: number){
+  async deleteMessageRequest(messageID: MessageID){
     return await this.sendAndWaitResponse({
       type: "delete_message",
       messageID
     } satisfies ClientRequestType)
   }
-  async getNextMessages(messageID: number){
+  async getNextMessages(messageID: MessageID){
     return await this.sendAndWaitResponse({
       type: "request_next_messages",
       messageID,
     } satisfies ClientRequestType)
   }
-  async getPrevMessages(messageID: number){
+  async getPrevMessages(messageID: MessageID){
     return this.sendAndWaitResponse({
       type: "request_prev_messages",
       messageID,

@@ -1,4 +1,6 @@
 'use client'
+import type { UserID, Email } from "../../types/brand";
+
 
 import Image from "next/image"
 import Link from "next/link"
@@ -10,8 +12,8 @@ import styles from "./page.module.css"
 import { getAllSessions } from "@/actions/auth";
 
 type sessionType = {
-  userID: number, 
-  email: string
+  userID: UserID,
+  email: Email
 };
 export default function NavBar(){
   const [showList, setShowList] = useState<boolean>(false);
@@ -122,7 +124,7 @@ function AccountList({ sessions } : { sessions: sessionType[]}){
   </div>
   )
 }
-function AccountListItem( { userID, email } : { userID: number, email: string}){
+function AccountListItem( { userID, email } : { userID: UserID,email: Email}){
   const auth = useContext(AuthContext);
   return(
     <button

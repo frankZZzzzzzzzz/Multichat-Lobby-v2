@@ -1,3 +1,4 @@
+import type { UserID } from "../types/brand";
 import "server-only"
 
 import { cookies } from "next/headers";
@@ -5,13 +6,13 @@ import { cookies } from "next/headers";
 import { createSession } from "@/services/sessions";
 import { AuthenticationSuccess } from "@/types/authentication";
 
-export function sessionCookieNameFromUserID(userID: number){
+export function sessionCookieNameFromUserID(userID: UserID){
   return `session_${userID}`
 }
 export function userIDFromSessionCookieName(sessionCookieName: string){
   return Number(sessionCookieName.slice("session_".length));
 }
-export async function startNewSession(userID: number){
+export async function startNewSession(userID: UserID){
   const sessionToken = createSession(userID);
   await setCookie(sessionCookieNameFromUserID(userID), sessionToken);
   return { userID, success: true } as AuthenticationSuccess;

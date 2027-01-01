@@ -1,56 +1,45 @@
 .account_change_page {
-  background-color: aliceblue;
-  padding: 5%;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: clamp(1rem, 4vw, 3rem);
+  background: var(--canvas);
 }
 .account_change_card {
-  background-color: white;
-  border: 1px solid black;
-  border-radius: 20px;
-  
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-
-  width: fit-content;
+  width: min(100%, 420px);
   margin: auto;
-
-  overflow: hidden;
-}
-.account_change_form {
+  padding: clamp(1.4rem, 4vw, 2.2rem);
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 10px;
-  
-  padding: 20px;
+  gap: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
-.account_change_form section {
+.account_change_card h1 { font-size: 1.9rem; }
+.account_change_card h2 { font-size: 1rem; color: #b42318; }
+.account_change_form, .account_change_form section {
   display: flex;
   flex-direction: column;
+  gap: .55rem;
   width: 100%;
 }
-.account_change_form input {
-  box-sizing: border-box;
-  width: 100%;
+.account_change_form { gap: .85rem; }
+.account_change_form label { font-size: .88rem; font-weight: 600; }
+.account_change_form input { width: 100%; min-width: 0; }
+.account_change_form > button[type="submit"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  font-weight: 600;
+  padding: .7rem 1rem;
 }
-.requirements_list {
-  font-size: small;
-  list-style: none;
-  padding: 0px;
-  margin: 0px;
-}
-.additional_info {
-  padding: 20px;
-}
-.password_container{
-  display: flex;
-  width: max-content;
-}
-.password_container button{
-  width: 50px;
-}
-.password_container input{
-  flex: 1;
-  min-width: 0px;
-}
+.account_change_form > button[type="submit"]:hover:not(:disabled) { background: var(--accent-hover); }
+.requirements_list { font-size: .8rem; color: var(--muted); list-style: none; padding: .25rem 0; margin: 0; }
+.additional_info { color: var(--muted); font-size: .88rem; display: grid; gap: .5rem; }
+.password_container { display: flex; gap: .4rem; width: 100%; }
+.password_container input { flex: 1; min-width: 0; }
+.password_container button { flex-shrink: 0; }

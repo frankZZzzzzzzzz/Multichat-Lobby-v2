@@ -1,3 +1,4 @@
+import type { UserID, LobbyID, MessageID } from "../../types/brand";
 import "server-only"
 
 import { Statement } from "better-sqlite3";
@@ -13,7 +14,7 @@ let getRecentMessagesStatement: Statement | undefined;
 let getNextMessagesStatement: Statement | undefined;
 let getPrevMessagesStatement: Statement | undefined; 
 
-export function insertDBMessage(lobbyID: number, userID: number, message: string){
+export function insertDBMessage(lobbyID: LobbyID, userID: UserID, message: string){
   const statement = addMessageStatement ??= Database.prepare(`
     INSERT INTO messages (lobby_id, user_id, message)
     VALUES (?, ?, ?)
@@ -21,7 +22,7 @@ export function insertDBMessage(lobbyID: number, userID: number, message: string
   `);
   return statement.get(lobbyID, userID, message) as Message;
 }
-export function updateDBMessage(messageID: number, updatedMessage: string){
+export function updateDBMessage(messageID: MessageID, updatedMessage: string){
   const statement = editMessageStatement ??= Database.prepare(`
     UPDATE messages
     SET message = ?
@@ -31,7 +32,7 @@ export function updateDBMessage(messageID: number, updatedMessage: string){
   
   return statement.get(updatedMessage, messageID) as Message;
 }
-export function deleteDBMessage(messageID: number){
+export function deleteDBMessage(messageID: MessageID){
   const statement = deleteMessageStatement ??= Database.prepare(`
     DELETE FROM messages 
     WHERE id = ?
@@ -40,7 +41,7 @@ export function deleteDBMessage(messageID: number){
   
   return statement.get(messageID) as Message;
 }
-export function getDBMessage(userID: number, lobbyID: number, messageID: number){
+export function getDBMessage(userID: UserID, lobbyID: LobbyID, messageID: MessageID){
   const statement = getMessageStatement ??= Database.prepare(`
     SELECT user_id as userID, id as messageID, created_at as unixTimeStamp, message as text
     FROM messages
@@ -53,7 +54,7 @@ export function getDBMessage(userID: number, lobbyID: number, messageID: number)
   return statement.get(lobbyID, userID, messageID) as Message | undefined; 
 }
 
-export function getDBRecentMessages(lobbyID: number, amount: number){
+export function getDBRecentMessages(lobbyID: LobbyID, amount: number){
   const statement = getRecentMessagesStatement ??= Database.prepare(`
     SELECT user_id as userID, id as messageID, created_at as unixTimeStamp, message as text
     FROM messages
@@ -65,7 +66,7 @@ export function getDBRecentMessages(lobbyID: number, amount: number){
   return statement.all(lobbyID, amount) as Message[];
 }
 
-export function getDBNextMessages(lobbyID: number, lastMessageID: number, amount: number){
+export function getDBNextMessages(lobbyID: LobbyID, lastMessageID: MessageID, amount: number){
   const statement = getNextMessagesStatement ??= Database.prepare(`
     SELECT user_id as userID, id as messageID, created_at as unixTimeStamp, message as text
     FROM messages
@@ -79,7 +80,7 @@ export function getDBNextMessages(lobbyID: number, lastMessageID: number, amount
   return statement.all(lobbyID, lastMessageID, amount) as Message[];
 }
 
-export function getDBPrevMessages(lobbyID: number, firstMessageID: number, amount: number){
+export function getDBPrevMessages(lobbyID: LobbyID, firstMessageID: MessageID, amount: number){
   const statement = getPrevMessagesStatement ??= Database.prepare(`
     SELECT user_id as userID, id as messageID, created_at as unixTimeStamp, message as text
     FROM messages

@@ -1,8 +1,9 @@
+import type { UserID, LobbyID, MessageID } from "./brand";
 import { Message } from "./lobby"
 
 export type ClientSendType = {
   requestID: string,
-  userID: number,
+  userID: UserID,
   request: ClientRequestType
 }
 export type ClientRequestType = 
@@ -18,20 +19,20 @@ export type ClientNewMessageQuery = {
   text: string,
 }
 export type ClientRequestNextMessagesQuery = {
-  messageID: number,
+  messageID: MessageID,
 }
 export type ClientRequestPrevMessagesQuery = {
-  messageID: number,
+  messageID: MessageID,
 }
 export type ClientEditMessageQuery = {
-  messageID: number,
+  messageID: MessageID,
   text: string
 }
 export type ClientDeleteMessageQuery = {
-  messageID: number
+  messageID: MessageID
 }
 export type ClientSetActiveLobbyQuery = {
-  lobbyID: number
+  lobbyID: LobbyID
 }
 
 export type ServerSendType = RequestResponse | BroadCastType;

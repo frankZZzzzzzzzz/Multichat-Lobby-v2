@@ -1,28 +1,30 @@
 "use server"
+import type { UserID, LobbyID } from "../types/brand";
+
 import { selectLobbyList } from "@/database/queries/lobbies";
 import { validateSession } from "./auth";
 import { addMember, createNewLobby, getMemberList } from "@/services/lobbies";
 
-export async function getLobbyList(userID: number){
+export async function getLobbyList(userID: UserID){
   if (!await validateSession(userID))
     throw new Error("Not logged in");
 
   return selectLobbyList(userID);
 }
-export async function createNewLobbyAction(userID: number){
+export async function createNewLobbyAction(userID: UserID){
   if (!await validateSession(userID))
     throw new Error("Not logged in");
 
   const lobbyID = createNewLobby(userID);
   return (lobbyID);
 }
-export async function getMemberListAction(lobbyID: number, userID: number){
+export async function getMemberListAction(lobbyID: LobbyID, userID: UserID){
   if (!await validateSession(userID))
     throw new Error("Not logged in");
 
   return getMemberList(lobbyID, userID);
 }
-export async function addMemberAction(lobbyID: number, userID: number, inviteeID: number){
+export async function addMemberAction(lobbyID: LobbyID, userID: UserID, inviteeID: UserID){
   if (!await validateSession(userID))
     throw new Error("Not logged in");
 
